@@ -905,6 +905,7 @@ describe('Workspace, Manifest, and Icebox API flows', () => {
       kind: string;
       sender_name: string;
     }>;
-    expect(leaderNotifs[0].kind).toBe('LEADER_NUDGE');
+    const alvNotif = leaderNotifs.find((n) => n.sender_name.startsWith('Alv'));
+    expect(alvNotif?.kind).toBe('LEADER_NUDGE');
   });
 });

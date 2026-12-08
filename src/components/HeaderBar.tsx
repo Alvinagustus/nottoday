@@ -53,7 +53,7 @@ export function HeaderBar({
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="inline-flex items-center min-h-[44px] sm:min-h-[36px] hover:opacity-90 transition-opacity shrink-0"
+            className="tactile-btn inline-flex items-center min-h-[44px] sm:min-h-[36px] hover:opacity-90 shrink-0"
             aria-label="NotToday Home"
           >
             <BrandLogo size="md" />
@@ -107,17 +107,23 @@ export function HeaderBar({
                 onClick={() => onNavigate(item.id)}
                 aria-current={active ? 'page' : undefined}
                 title={item.title}
-                className={`relative min-h-[44px] sm:min-h-[36px] px-3 sm:px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap ${
+                className={`tactile-btn relative min-h-[44px] sm:min-h-[36px] px-3 sm:px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap ${
                   active
-                    ? 'text-[var(--ink-primary)] bg-[var(--bg-subtle)]'
+                    ? 'text-[var(--ink-primary)] bg-[var(--bg-subtle)] shadow-xs'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]/60'
                 }`}
               >
                 {item.dot && (
-                  <span
-                    className="w-1.5 h-1.5 rounded-full shrink-0"
-                    style={{ backgroundColor: 'var(--success)' }}
-                  />
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span
+                      className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-55"
+                      style={{ backgroundColor: 'var(--success)' }}
+                    />
+                    <span
+                      className="relative inline-flex rounded-full h-2 w-2"
+                      style={{ backgroundColor: 'var(--success)' }}
+                    />
+                  </span>
                 )}
                 <span>{item.label}</span>
               </button>

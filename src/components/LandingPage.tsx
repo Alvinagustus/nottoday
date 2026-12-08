@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
+  Check,
   CheckCircle2,
   Cpu,
   Database,
@@ -54,6 +55,47 @@ const PREVIEW_BOUNCED = [
 
 export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
   const [previewTab, setPreviewTab] = useState<'aligned' | 'bounced'>('aligned');
+  const [completedPreviewIdx, setCompletedPreviewIdx] = useState<number[]>([0]);
+  const [ritualVisible, setRitualVisible] = useState(false);
+  const [stackVisible, setStackVisible] = useState(false);
+  const ritualRef = useRef<HTMLElement | null>(null);
+  const stackRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const observeOnce = (
+      el: HTMLElement | null,
+      onVisible: () => void
+    ): (() => void) | undefined => {
+      if (!el || typeof IntersectionObserver === 'undefined') {
+        onVisible();
+        return undefined;
+      }
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            onVisible();
+            io.disconnect();
+          }
+        },
+        { threshold: 0.14 }
+      );
+      io.observe(el);
+      return () => io.disconnect();
+    };
+
+    const cleanA = observeOnce(ritualRef.current, () => setRitualVisible(true));
+    const cleanB = observeOnce(stackRef.current, () => setStackVisible(true));
+    return () => {
+      cleanA?.();
+      cleanB?.();
+    };
+  }, []);
+
+  const togglePreviewTask = (idx: number) => {
+    setCompletedPreviewIdx((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    );
+  };
 
   return (
     <div className="w-full flex flex-col">
@@ -84,18 +126,18 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('simulator')}
-                    className="group min-h-[46px] px-6 py-3 rounded-full bg-[#faf7f2] text-[#1d1512] text-sm font-bold inline-flex items-center gap-2 hover:bg-white transition-colors"
+                    className="tactile-btn group min-h-[46px] px-6 py-3 rounded-full bg-[#faf7f2] text-[#1d1512] text-sm font-bold inline-flex items-center gap-2 hover:bg-white hover:-translate-y-0.5 hover:shadow-md"
                   >
                     <span>Try Interactive Demo</span>
-                    <ArrowRight className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
+                    <ArrowRight className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-1" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onNavigate('live')}
-                    className="group min-h-[46px] px-6 py-3 rounded-full border border-[#faf7f2]/40 text-[#faf7f2] text-sm font-semibold inline-flex items-center gap-2 hover:bg-[#faf7f2]/10 transition-colors"
+                    className="tactile-btn group min-h-[46px] px-6 py-3 rounded-full border border-[#faf7f2]/40 text-[#faf7f2] text-sm font-semibold inline-flex items-center gap-2 hover:bg-[#faf7f2]/15 hover:-translate-y-0.5"
                   >
-                    <Sparkles className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110" />
+                    <Sparkles className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110" />
                     <span>Launch Live AI</span>
                   </button>
                 </div>
@@ -139,7 +181,7 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
                     color: 'var(--success)',
                   }}
                 >
-                  3 / 3 LOCKED
+                  {completedPreviewIdx.length} / 3 DONE · LOCKED
                 </span>
               </div>
 
@@ -147,9 +189,9 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
                 <button
                   type="button"
                   onClick={() => setPreviewTab('aligned')}
-                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  className={`tactile-btn min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold ${
                     previewTab === 'aligned'
-                      ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
+                      ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)] shadow-xs'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
                   }`}
                 >
@@ -158,52 +200,75 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
                 <button
                   type="button"
                   onClick={() => setPreviewTab('bounced')}
-                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                  className={`tactile-btn group min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ${
                     previewTab === 'bounced'
-                      ? 'bg-[var(--brand-primary)] text-white'
+                      ? 'bg-[var(--brand-primary)] text-white shadow-xs'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
                   }`}
                 >
-                  <Snowflake className="w-3.5 h-3.5 shrink-0" />
+                  <Snowflake className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:rotate-45" />
                   <span>Bounced to Icebox (2)</span>
                 </button>
               </div>
 
               <div key={previewTab} className="p-6 space-y-3 animate-tab-in">
                 {previewTab === 'aligned'
-                  ? PREVIEW_ALIGNED.map((item, idx) => (
-                      <div
-                        key={item.title}
-                        className="flex items-start justify-between gap-3 p-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/70 hover:border-[var(--border-hover)] transition-colors"
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <span className="font-tabular text-xs font-semibold w-6 h-6 rounded-md bg-[var(--bg-subtle)] text-[var(--ink-primary)] flex items-center justify-center shrink-0">
-                            {idx + 1}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium text-[var(--ink-primary)] leading-snug break-words">
-                              {item.title}
-                            </p>
-                            <span className="font-tabular text-[11px] text-[var(--ink-muted)]">
-                              {item.role}
-                            </span>
-                          </div>
-                        </div>
-                        <span
-                          className="font-tabular text-xs font-semibold px-2 py-0.5 rounded-md shrink-0"
-                          style={{
-                            backgroundColor: 'var(--success-tint)',
-                            color: 'var(--success)',
-                          }}
+                  ? PREVIEW_ALIGNED.map((item, idx) => {
+                      const isDone = completedPreviewIdx.includes(idx);
+                      return (
+                        <button
+                          key={item.title}
+                          type="button"
+                          onClick={() => togglePreviewTask(idx)}
+                          style={{ animationDelay: `${idx * 55}ms` }}
+                          className={`tactile-btn animate-card-rise w-full text-left flex items-start justify-between gap-3 p-3 rounded-xl border transition-all ${
+                            isDone
+                              ? 'border-[var(--success)]/35 bg-[var(--success-tint)]/40'
+                              : 'border-[var(--border-default)] bg-[var(--bg-canvas)]/70 hover:border-[var(--border-hover)] hover:-translate-y-0.5 hover:shadow-xs'
+                          }`}
                         >
-                          {item.score}
-                        </span>
-                      </div>
-                    ))
-                  : PREVIEW_BOUNCED.map((item) => (
+                          <div className="flex items-start gap-3 min-w-0">
+                            <span
+                              className={`font-tabular text-xs font-semibold w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                                isDone
+                                  ? 'animate-check-pop bg-[var(--success)] text-white'
+                                  : 'bg-[var(--bg-subtle)] text-[var(--ink-primary)]'
+                              }`}
+                            >
+                              {isDone ? <Check className="w-3.5 h-3.5" /> : idx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <p
+                                className={`text-sm font-medium leading-snug break-words transition-colors ${
+                                  isDone
+                                    ? 'line-through text-[var(--ink-muted)]'
+                                    : 'text-[var(--ink-primary)]'
+                                }`}
+                              >
+                                {item.title}
+                              </p>
+                              <span className="font-tabular text-[11px] text-[var(--ink-muted)]">
+                                {item.role} {isDone ? '· SHIPPED' : '· CLICK TO CHECK'}
+                              </span>
+                            </div>
+                          </div>
+                          <span
+                            className="font-tabular text-xs font-semibold px-2 py-0.5 rounded-md shrink-0"
+                            style={{
+                              backgroundColor: 'var(--success-tint)',
+                              color: 'var(--success)',
+                            }}
+                          >
+                            {item.score}
+                          </span>
+                        </button>
+                      );
+                    })
+                  : PREVIEW_BOUNCED.map((item, idx) => (
                       <div
                         key={item.title}
-                        className="flex items-start justify-between gap-3 p-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]"
+                        style={{ animationDelay: `${idx * 65}ms` }}
+                        className="animate-card-rise flex items-start justify-between gap-3 p-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)] hover:border-[var(--border-hover)] transition-colors"
                       >
                         <div className="min-w-0 space-y-1">
                           <p className="text-sm font-medium text-[var(--ink-body)] line-through decoration-[var(--border-strong)] break-words">
@@ -234,7 +299,7 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
       {/* ================================================================ */}
       {/* SECTION 2: THE 3-STEP MORNING RITUAL (SYMMETRICAL BAND)          */}
       {/* ================================================================ */}
-      <section className="w-full border-y border-[var(--border-default)] bg-[var(--bg-surface)]">
+      <section ref={ritualRef} className="w-full border-y border-[var(--border-default)] bg-[var(--bg-surface)]">
         <div className="max-w-[1680px] mx-auto px-4 sm:px-8 py-14 sm:py-20 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border-default)] pb-6">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] leading-[1.15] text-[var(--ink-primary)]">
@@ -246,11 +311,19 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4">
+            <div
+              style={{ animationDelay: '0ms' }}
+              className={`group rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--brand-primary)]/45 hover:shadow-md ${
+                ritualVisible ? 'animate-card-rise' : 'opacity-0'
+              }`}
+            >
               <div className="space-y-2.5">
-                <span className="font-tabular text-xs font-semibold text-[var(--brand-primary)]">
-                  Step 1 · Anchor
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-tabular text-xs font-semibold text-[var(--brand-primary)]">
+                    Step 1 · Anchor
+                  </span>
+                  <span className="h-1.5 w-6 rounded-full bg-[var(--brand-primary)]/25 group-hover:w-10 group-hover:bg-[var(--brand-primary)] transition-all duration-200" />
+                </div>
                 <h3 className="text-lg font-bold text-[var(--ink-primary)]">
                   Set one Weekly Goal
                 </h3>
@@ -261,11 +334,19 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4">
+            <div
+              style={{ animationDelay: '90ms' }}
+              className={`group rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--success)]/45 hover:shadow-md ${
+                ritualVisible ? 'animate-card-rise' : 'opacity-0'
+              }`}
+            >
               <div className="space-y-2.5">
-                <span className="font-tabular text-xs font-semibold text-[var(--success)]">
-                  Step 2 · Bounce
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-tabular text-xs font-semibold text-[var(--success)]">
+                    Step 2 · Bounce
+                  </span>
+                  <span className="h-1.5 w-6 rounded-full bg-[var(--success)]/25 group-hover:w-10 group-hover:bg-[var(--success)] transition-all duration-200" />
+                </div>
                 <h3 className="text-lg font-bold text-[var(--ink-primary)]">
                   Audit &amp; catch overlap
                 </h3>
@@ -276,11 +357,19 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4">
+            <div
+              style={{ animationDelay: '180ms' }}
+              className={`group rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--ink-primary)]/35 hover:shadow-md ${
+                ritualVisible ? 'animate-card-rise' : 'opacity-0'
+              }`}
+            >
               <div className="space-y-2.5">
-                <span className="font-tabular text-xs font-semibold text-[var(--ink-primary)]">
-                  Step 3 · Lock &amp; Sync
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-tabular text-xs font-semibold text-[var(--ink-primary)]">
+                    Step 3 · Lock &amp; Sync
+                  </span>
+                  <span className="h-1.5 w-6 rounded-full bg-[var(--ink-primary)]/20 group-hover:w-10 group-hover:bg-[var(--ink-primary)] transition-all duration-200" />
+                </div>
                 <h3 className="text-lg font-bold text-[var(--ink-primary)]">
                   Commit 3 &amp; close clean
                 </h3>
@@ -297,11 +386,16 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
       {/* ================================================================ */}
       {/* SECTION 3: TEAM SYNC + HYBRID NETLIFY PRIMITIVES                 */}
       {/* ================================================================ */}
-      <section className="w-full max-w-[1680px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
+      <section ref={stackRef} className="w-full max-w-[1680px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="linen-card linen-card-hover rounded-2xl p-6 sm:p-8 space-y-4">
+          <div
+            style={{ animationDelay: '0ms' }}
+            className={`group linen-card linen-card-hover rounded-2xl p-6 sm:p-8 space-y-4 transition-all duration-200 hover:-translate-y-1 ${
+              stackVisible ? 'animate-card-rise' : 'opacity-0'
+            }`}
+          >
             <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
-              <Users className="w-5 h-5 shrink-0" style={{ color: 'var(--success)' }} />
+              <Users className="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110" style={{ color: 'var(--success)' }} />
               <span>Async Multi-Role Team Rooms</span>
             </div>
             <p className="text-sm text-[var(--ink-body)] leading-relaxed">
@@ -311,24 +405,29 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
               that auto-reopen slots, and receive real-time handoff notifications.
             </p>
             <div className="flex flex-wrap gap-2 pt-2 font-tabular text-xs text-[var(--ink-muted)]">
-              <span className="px-3 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-default)]">
+              <span className="px-3 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-default)] transition-colors group-hover:border-[var(--border-hover)]">
                 Leader Assign
               </span>
-              <span className="px-3 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-default)]">
+              <span className="px-3 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-default)] transition-colors group-hover:border-[var(--border-hover)]">
                 Bug Flag → Re-Fix
               </span>
-              <span className="px-3 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-default)]">
+              <span className="px-3 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-default)] transition-colors group-hover:border-[var(--border-hover)]">
                 +1 Overtime Bonus
               </span>
-              <span className="px-3 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-default)]">
+              <span className="px-3 py-1 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-default)] transition-colors group-hover:border-[var(--border-hover)]">
                 Room PIN Guard
               </span>
             </div>
           </div>
 
-          <div className="linen-card linen-card-hover rounded-2xl p-6 sm:p-8 space-y-4">
+          <div
+            style={{ animationDelay: '100ms' }}
+            className={`group linen-card linen-card-hover rounded-2xl p-6 sm:p-8 space-y-4 transition-all duration-200 hover:-translate-y-1 ${
+              stackVisible ? 'animate-card-rise' : 'opacity-0'
+            }`}
+          >
             <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ink-primary)]">
-              <Cpu className="w-5 h-5 shrink-0" style={{ color: 'var(--brand-primary)' }} />
+              <Cpu className="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:rotate-12" style={{ color: 'var(--brand-primary)' }} />
               <span>Hybrid Netlify AI Gateway + Postgres</span>
             </div>
             <p className="text-sm text-[var(--ink-body)] leading-relaxed">

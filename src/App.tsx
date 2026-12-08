@@ -2341,7 +2341,7 @@ export default function App() {
         onOpenWorkspaceModal={() => setIsWorkspaceModalOpen(true)}
       />
 
-      <main className="flex-1 w-full flex flex-col">
+      <main key={route} className="flex-1 w-full flex flex-col animate-route-in">
           {route === 'home' ? (
             <LandingPage
               onNavigate={handleNavigate}
