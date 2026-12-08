@@ -31,7 +31,6 @@
 - [Local Development](#local-development)
 - [Environment Variables](#environment-variables)
 - [Testing & Quality Checks](#testing--quality-checks)
-- [Post-Hackathon Roadmap (2027+)](#post-hackathon-roadmap-2027)
 
 ---
 
@@ -301,15 +300,3 @@ Core workflows have been verified across the automated Vitest suite (`64/64` pas
 | **Hybrid AI Suite (`sharpen_goal`, `bouncer-audit`, `midday_triage`, `eod_brief`)** | TypeSafe Jev System One + OpenAI `gpt-4.1-mini` System Two via Netlify AI Gateway, strict JSON schema, durable atomic Postgres attempt-based quota caps (`20` + `30`) | PASS |
 | **Multi-User Postgres Team Sync (`/api/team-actions` + `/api/manifests`)** | Transactional (`BEGIN/COMMIT/ROLLBACK`) Leader `ASSIGN` & `REVISION`, QA `FLAG_BUG` (auto-reopen + CC `TEAM_LEAD`), `NUDGE`, timezone-safe `manifestDate` & `clientToday` `+1 Overtime Bonus` (Slot 4), server-side downstream `HANDOFF_TAG`, and `Close My Day` + Tomorrow Queue | PASS |
 | **Public Verification Ledger (`/ai-proof`)** | Live AI audit runs persisted to `ai_audit_runs` & `ai_audit_items` with model name, latency, and quota synced with `ai_quota_usage` | PASS |
-
----
-
-## Post-Hackathon Roadmap (2027+)
-
-During **Netlify Unwrapped** and through **December 31, 2026**, NotToday's **Interactive Demo**, **Multi-User Team Rooms**, **Icebox**, **Close My Day**, and **AI Proof** ledger remain **100% free and publicly accessible** with zero login or paywall, while **`Live AI`** (`/live`) is passcode-gated (`MAX_LIVE_RUNS = 20`) strictly to protect hackathon free-tier AI credits.
-
-Planned post-hackathon upgrades for general public release:
-
-1. **User Accounts & Per-User AI Credits** — Lightweight authentication with monthly free personal Bouncer credits and workspace team quotas, replacing the shared hackathon passcode gate.
-2. **Stateless BYOK (Bring Your Own Key)** — Optional power-user mode where users supply their own OpenAI/Anthropic/Gemini key per request via an ephemeral header as a **zero-storage pass-through** (never persisted to PostgreSQL or logs).
-3. **Automated EOD Reminders** — Scheduled end-of-day wrap-up nudges powered by **Netlify Scheduled Functions** with optional Email and Slack webhook delivery so teams never forget to close their day.
