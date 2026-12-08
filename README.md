@@ -169,8 +169,8 @@ No login or passcode required. The default **`Demo Room`** resets cleanly on ref
 | `/api/manifests` | `PATCH` | `x-member-token` + `x-room-passcode` | Commits a **Completion Note & Proof Link** on the authenticated member's own manifest for `manifestDate`, triggers idempotent server-side downstream `HANDOFF_TAG` & `TEAM_LEAD` completion digests (including bug re-fix detection), or reopens a slot (`1`–`4`). |
 | `/api/team-actions` | `POST` | `x-member-token` + `x-room-passcode` | Atomically persists (`BEGIN/COMMIT/ROLLBACK`) live multi-user team actions in Postgres using verified token identity: leader-only `ASSIGN` & `REVISION` (`403 LEADER_ROLE_REQUIRED` for non-leaders), `FLAG_BUG` (auto-reopens slot + CCs `TEAM_LEAD`), `SHARE_IDEA`, and `NUDGE`. |
 | `/api/eod-wrapup` | `GET \| POST \| PATCH` | `x-room-passcode` (`POST`/`PATCH` + `x-member-token`) | Fetches `team_notifications` (`GET`), executes **Close My Day** wrap-up & handoff/overlap alerts (`POST`, bound to token `memberName`), and marks notifications read (`PATCH`). |
-| `/api/icebox` | `POST` | Public / `x-room-passcode` | Parks an off-goal task or midday distraction into the room's Icebox. |
-| `/api/icebox` | `DELETE` | Public / `x-room-passcode` | Removes an Icebox item (used for both `Move to Today` and permanent deletion). |
+| `/api/icebox` | `POST` | `x-member-token` + `x-room-passcode` | Parks an off-goal task or midday distraction into the room's Icebox (`401`/`403` without valid member token, `429 RATE_LIMITED` on PIN brute force). |
+| `/api/icebox` | `DELETE` | `x-member-token` + `x-room-passcode` | Removes an Icebox item scoped to required `workspaceSlug` (used for both `Move to Today` and permanent deletion). |
 
 ---
 

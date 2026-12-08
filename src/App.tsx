@@ -1097,33 +1097,47 @@ export default function App() {
         )
       : [];
 
+    const prevIntakeTasks = intakeTasks;
+    const prevIceboxItems = iceboxItems;
     if (nextSealed && driftToPark.length > 0) {
       const parkedSet = new Set(driftToPark.map((t) => t.id));
       setIntakeTasks((prev) => prev.filter((t) => !parkedSet.has(t.id)));
       const nowLabel = `TODAY • ${new Date().toTimeString().slice(0, 5)}`;
-      const localItems: IceboxItemRecord[] = driftToPark.map((t) => ({
-        id: generateLocalUuid(),
-        workspace_id: workspace?.id ?? generateLocalUuid(),
-        title: t.title,
-        bounce_category: t.category === 'BUSYWORK' ? 'BUSYWORK' : 'SCOPE_CREEP',
-        alignment_score: t.score ?? 18,
-        diagnosis: t.diagnosis,
-        parked_label: nowLabel,
-        created_at: new Date().toISOString(),
-      }));
-      setIceboxItems((prev) => [...localItems, ...prev]);
 
       if (shouldPersistWorkspace) {
-        for (const item of driftToPark) {
-          void parkIceboxItem({
-            workspaceSlug: session.workspaceSlug,
-            title: item.title,
-            bounceCategory: item.category === 'BUSYWORK' ? 'BUSYWORK' : 'SCOPE_CREEP',
-            alignmentScore: item.score ?? 18,
-            diagnosis: item.diagnosis ?? undefined,
-            parkedLabel: nowLabel,
-          }).catch(() => undefined);
+        try {
+          const parkedResults = await Promise.all(
+            driftToPark.map((item) =>
+              parkIceboxItem({
+                workspaceSlug: session.workspaceSlug,
+                title: item.title,
+                bounceCategory: item.category === 'BUSYWORK' ? 'BUSYWORK' : 'SCOPE_CREEP',
+                alignmentScore: item.score ?? 18,
+                diagnosis: item.diagnosis ?? undefined,
+                parkedLabel: nowLabel,
+              })
+            )
+          );
+          const persistedItems = parkedResults.map((r) => r.item);
+          setIceboxItems((prev) => [...persistedItems, ...prev]);
+        } catch (err) {
+          setIntakeTasks(prevIntakeTasks);
+          setIsSyncingManifest(false);
+          handleMutationError(err, 'Could not park off-goal tasks to Icebox.');
+          return;
         }
+      } else {
+        const localItems: IceboxItemRecord[] = driftToPark.map((t) => ({
+          id: generateLocalUuid(),
+          workspace_id: workspace?.id ?? generateLocalUuid(),
+          title: t.title,
+          bounce_category: t.category === 'BUSYWORK' ? 'BUSYWORK' : 'SCOPE_CREEP',
+          alignment_score: t.score ?? 18,
+          diagnosis: t.diagnosis,
+          parked_label: nowLabel,
+          created_at: new Date().toISOString(),
+        }));
+        setIceboxItems((prev) => [...localItems, ...prev]);
       }
     }
 
@@ -1139,7 +1153,7 @@ export default function App() {
           memberName: session.memberName,
           memberRole: session.memberRole,
           isSealed: nextSealed,
-          bouncedCount: driftToPark.length + iceboxItems.length,
+          bouncedCount: driftToPark.length + prevIceboxItems.length,
           manifestDate: getLocalDateIso(0),
           clientToday: getLocalDateIso(0),
           slots: nextSlots.map((s) => ({
@@ -1155,6 +1169,8 @@ export default function App() {
       } catch (err) {
         setManifestSlots(prevSlots);
         setIsManifestSealed(prevSealed);
+        setIntakeTasks(prevIntakeTasks);
+        setIceboxItems(prevIceboxItems);
         setIsSyncingManifest(false);
         handleMutationError(err, 'Could not save your Focus Lock.');
         return;
@@ -1993,29 +2009,33 @@ export default function App() {
       // 2. Park unselected unfinished slots in Icebox
       if (slotsToPark.length > 0) {
         const nowLabel = `EOD • ${new Date().toTimeString().slice(0, 5)}`;
-        const parkedRecords: IceboxItemRecord[] = slotsToPark.map((s) => ({
-          id: generateLocalUuid(),
-          workspace_id: workspace?.id ?? generateLocalUuid(),
-          title: s.title,
-          bounce_category: 'SCOPE_CREEP',
-          alignment_score: s.score,
-          diagnosis: 'Parked during End-of-Day wrap-up.',
-          parked_label: nowLabel,
-          created_at: new Date().toISOString(),
-        }));
-        setIceboxItems((prev) => [...parkedRecords, ...prev]);
-
         if (shouldPersistWorkspace) {
-          for (const slot of slotsToPark) {
-            void parkIceboxItem({
-              workspaceSlug: session.workspaceSlug,
-              title: slot.title,
-              bounceCategory: 'SCOPE_CREEP',
-              alignmentScore: slot.score,
-              diagnosis: 'Parked during End-of-Day wrap-up.',
-              parkedLabel: nowLabel,
-            }).catch(() => undefined);
-          }
+          const parkedResults = await Promise.all(
+            slotsToPark.map((slot) =>
+              parkIceboxItem({
+                workspaceSlug: session.workspaceSlug,
+                title: slot.title,
+                bounceCategory: 'SCOPE_CREEP',
+                alignmentScore: slot.score,
+                diagnosis: 'Parked during End-of-Day wrap-up.',
+                parkedLabel: nowLabel,
+              })
+            )
+          );
+          const persistedRecords = parkedResults.map((r) => r.item);
+          setIceboxItems((prev) => [...persistedRecords, ...prev]);
+        } else {
+          const parkedRecords: IceboxItemRecord[] = slotsToPark.map((s) => ({
+            id: generateLocalUuid(),
+            workspace_id: workspace?.id ?? generateLocalUuid(),
+            title: s.title,
+            bounce_category: 'SCOPE_CREEP',
+            alignment_score: s.score,
+            diagnosis: 'Parked during End-of-Day wrap-up.',
+            parked_label: nowLabel,
+            created_at: new Date().toISOString(),
+          }));
+          setIceboxItems((prev) => [...parkedRecords, ...prev]);
         }
       }
 
