@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Bell, ChevronDown, Moon, Snowflake, Sun, Users } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 
@@ -44,10 +45,74 @@ export function HeaderBar({
   onOpenWorkspaceModal,
 }: HeaderBarProps) {
   const isWorkspaceRoute = route === 'simulator' || route === 'live';
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const navRef = useRef<HTMLElement | null>(null);
+  const tabRefs = useRef<Partial<Record<AppRoute, HTMLButtonElement | null>>>({});
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      setIsScrolled(y > 18);
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [route]);
+
+  const syncPill = useCallback(() => {
+    const navEl = navRef.current;
+    const activeBtn = tabRefs.current[route];
+    if (!navEl || !activeBtn) return;
+    const navRect = navEl.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    setPillStyle({
+      left: btnRect.left - navRect.left,
+      width: btnRect.width,
+      ready: true,
+    });
+  }, [route]);
+
+  useLayoutEffect(() => {
+    syncPill();
+  }, [syncPill]);
+
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(syncPill);
+    ro.observe(navEl);
+    return () => ro.disconnect();
+  }, [syncPill]);
 
   return (
-    <header className="paper-topbar sticky top-0 z-20 w-full">
-      <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-8 min-h-[64px] py-2 flex flex-wrap items-center justify-between gap-4">
+    <header
+      className={`sticky top-0 z-30 w-full pointer-events-none transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        isScrolled ? 'px-3 sm:px-6 pt-2.5' : 'px-0 pt-0'
+      }`}
+    >
+      <div
+        className={`pointer-events-auto relative overflow-hidden mx-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isScrolled
+            ? 'max-w-[1440px] rounded-2xl border border-[var(--border-hover)] bg-[var(--bg-elevated)]/82 backdrop-blur-xl shadow-[0_14px_38px_-12px_rgba(15,15,20,0.22)]'
+            : 'w-full paper-topbar'
+        }`}
+      >
+        <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-8 min-h-[62px] py-2 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         {/* Left: Brand Wordmark + Optional Room Switcher */}
         <div className="flex items-center gap-4 min-w-0">
           <button
@@ -96,21 +161,38 @@ export function HeaderBar({
           )}
         </div>
 
-        {/* Center: Standard Top Website Navigation */}
-        <nav aria-label="Primary navigation" className="flex items-center gap-1 sm:gap-2">
+        {/* Center: Immersive Sliding-Pill Navigation */}
+        <nav
+          ref={navRef}
+          aria-label="Primary navigation"
+          className="relative flex items-center gap-0.5 sm:gap-1 p-1 rounded-xl bg-[var(--bg-surface)]/55 border border-[var(--border-default)]/70"
+        >
+          {pillStyle.ready && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-default)] shadow-xs transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                width: `${pillStyle.width}px`,
+                transform: `translate3d(${pillStyle.left}px, 0, 0)`,
+              }}
+            />
+          )}
           {NAV_ITEMS.map((item) => {
             const active = route === item.id;
             return (
               <button
                 key={item.id}
+                ref={(el) => {
+                  tabRefs.current[item.id] = el;
+                }}
                 type="button"
                 onClick={() => onNavigate(item.id)}
                 aria-current={active ? 'page' : undefined}
                 title={item.title}
-                className={`tactile-btn relative min-h-[44px] sm:min-h-[36px] px-3 sm:px-4 py-2 rounded-lg text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap ${
+                className={`tactile-btn relative z-10 min-h-[40px] sm:min-h-[34px] px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap ${
                   active
-                    ? 'text-[var(--ink-primary)] bg-[var(--bg-subtle)] shadow-xs'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]/60'
+                    ? 'text-[var(--ink-primary)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 {item.dot && (
@@ -139,7 +221,7 @@ export function HeaderBar({
                 type="button"
                 onClick={() => onToggleDrawer('icebox')}
                 aria-expanded={activeDrawer === 'icebox'}
-                className={`inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap ${
+                className={`tactile-btn inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] text-xs font-medium px-3 py-1.5 rounded-lg border whitespace-nowrap ${
                   activeDrawer === 'icebox'
                     ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)] border-transparent'
                     : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-body)] border-[var(--border-default)]'
@@ -157,7 +239,7 @@ export function HeaderBar({
                 type="button"
                 onClick={() => onToggleDrawer('team')}
                 aria-expanded={activeDrawer === 'team'}
-                className={`inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap ${
+                className={`tactile-btn inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] text-xs font-medium px-3 py-1.5 rounded-lg border whitespace-nowrap ${
                   activeDrawer === 'team'
                     ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)] border-transparent'
                     : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-body)] border-[var(--border-default)]'
@@ -176,7 +258,7 @@ export function HeaderBar({
                 onClick={() => onToggleDrawer('notifications')}
                 aria-expanded={activeDrawer === 'notifications'}
                 aria-label={`Notifications${unreadNotificationsCount > 0 ? `, ${unreadNotificationsCount} unread` : ''}`}
-                className={`inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors whitespace-nowrap ${
+                className={`tactile-btn inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] text-xs font-medium px-3 py-1.5 rounded-lg border whitespace-nowrap ${
                   activeDrawer === 'notifications'
                     ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)] border-transparent'
                     : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-body)] border-[var(--border-default)]'
@@ -200,7 +282,7 @@ export function HeaderBar({
             <button
               type="button"
               onClick={() => onNavigate('simulator')}
-              className="paper-btn-primary min-h-[44px] sm:min-h-[36px] text-xs font-semibold px-4 py-2 rounded-lg whitespace-nowrap"
+              className="tactile-btn paper-btn-primary min-h-[44px] sm:min-h-[36px] text-xs font-semibold px-4 py-2 rounded-lg whitespace-nowrap hover:-translate-y-0.5"
             >
               Try Demo →
             </button>
@@ -211,10 +293,25 @@ export function HeaderBar({
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="w-11 h-11 sm:w-9 sm:h-9 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-body)] hover:text-[var(--ink-primary)] inline-flex items-center justify-center transition-colors shrink-0"
+            className="tactile-btn group w-11 h-11 sm:w-9 sm:h-9 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-body)] hover:text-[var(--ink-primary)] inline-flex items-center justify-center shrink-0"
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4 transition-transform duration-300 group-hover:rotate-45" />
+            ) : (
+              <Moon className="w-4 h-4 transition-transform duration-300 group-hover:-rotate-12" />
+            )}
           </button>
+        </div>
+      </div>
+        {/* Scroll Depth Hairline */}
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-transparent overflow-hidden"
+        >
+          <div
+            className="h-full w-full origin-left bg-[var(--brand-primary)]/80 transition-transform duration-100 ease-out"
+            style={{ transform: `scaleX(${scrollProgress})` }}
+          />
         </div>
       </div>
     </header>
