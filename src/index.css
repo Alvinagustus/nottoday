@@ -455,6 +455,7 @@
   color: var(--brand-primary) !important;
 }
 
+[data-theme="dark"] .text-\[\#B45309\],
 [data-theme="dark"] .text-\[\#92400E\],
 [data-theme="dark"] .text-\[\#78350F\] {
   color: var(--warning) !important;

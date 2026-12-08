@@ -1085,7 +1085,7 @@ export default function App() {
   const handleToggleSealManifest = async () => {
     if (manifestSlots.length === 0 || isSyncingManifest) return;
     const nextSealed = !isManifestSealed;
-    const nextSlots = nextSealed ? manifestSlots.slice(0, 3) : manifestSlots.slice(0, 3);
+    const nextSlots = manifestSlots.slice(0, nextSealed ? 3 : 4);
     setIsSyncingManifest(true);
     setManifestError(null);
 
@@ -2010,20 +2010,25 @@ export default function App() {
       if (slotsToPark.length > 0) {
         const nowLabel = `EOD • ${new Date().toTimeString().slice(0, 5)}`;
         if (shouldPersistWorkspace) {
-          const parkedResults = await Promise.all(
-            slotsToPark.map((slot) =>
-              parkIceboxItem({
-                workspaceSlug: session.workspaceSlug,
-                title: slot.title,
-                bounceCategory: 'SCOPE_CREEP',
-                alignmentScore: slot.score,
-                diagnosis: 'Parked during End-of-Day wrap-up.',
-                parkedLabel: nowLabel,
-              })
-            )
-          );
-          const persistedRecords = parkedResults.map((r) => r.item);
-          setIceboxItems((prev) => [...persistedRecords, ...prev]);
+          try {
+            const parkedResults = await Promise.all(
+              slotsToPark.map((slot) =>
+                parkIceboxItem({
+                  workspaceSlug: session.workspaceSlug,
+                  title: slot.title,
+                  bounceCategory: 'SCOPE_CREEP',
+                  alignmentScore: slot.score,
+                  diagnosis: 'Parked during End-of-Day wrap-up.',
+                  parkedLabel: nowLabel,
+                })
+              )
+            );
+            const persistedRecords = parkedResults.map((r) => r.item);
+            setIceboxItems((prev) => [...persistedRecords, ...prev]);
+          } catch (err) {
+            handleMutationError(err, 'Could not park unfinished tasks to Icebox.');
+            return;
+          }
         } else {
           const parkedRecords: IceboxItemRecord[] = slotsToPark.map((s) => ({
             id: generateLocalUuid(),
