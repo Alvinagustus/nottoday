@@ -125,7 +125,7 @@ No login or passcode required. The default **`Demo Room`** resets cleanly on ref
 
 | Surface | Route / Drawer | Purpose |
 | :--- | :--- | :--- |
-| **Home** | `/` | Editorial landing page with interactive typewriter hero, 3-step ritual overview, Netlify primitives bar, and direct entry to `Demo`, `Live AI`, and `AI Proof`. |
+| **Home** | `/` | Editorial landing page with WebGL1 Silk shader hero, kinetic blur-fade rotator, interactive preview card, 3-step ritual overview, Netlify primitives bar, and direct entry to `Demo`, `Live AI`, and `AI Proof`. |
 | **Interactive Demo** | `/demo` (alias `/simulator`) | Zero-cost 3-Step Guided Focus Ritual (`Your Goal` → `Dump & Sort` → `Today's 3`), 5 randomized 4-role scenarios, Midday Distraction Catcher, Hybrid Dual-Exit (`Queue for Tomorrow` + `+1 Overtime Bonus`), `Close My Day`, and Demo-only `Simulate Team Update`. |
 | **Live AI** | `/live` (alias `/proof`) | Identical 3-Step Guided Focus Ritual backed by live **Netlify AI Gateway** (`x-admin-passcode` `401` + `MAX_LIVE_RUNS = 20` `429`), isolated from Demo state. |
 | **AI Proof** | `/ai-proof` | Public read-only PostgreSQL ledger proving real Netlify AI Gateway executions (`model_used`, `latency_ms`, and per-task verdicts). |
@@ -193,11 +193,11 @@ Defined in [`db/schema.sql`](db/schema.sql) and applied via [`netlify/database/m
 
 ```text
 nottoday/
-├── BRAND.md                                # Brand identity, logo geometry, & typography spec
 ├── db/
 │   └── schema.sql                          # Canonical PostgreSQL schema
 ├── public/
-│   └── favicon.svg                         # Custom 3-slot Gate & Bouncer Bolt SVG mark
+│   ├── favicon.svg                         # Swiss N-Slash brand mark
+│   └── og-card.svg                         # Social preview card
 ├── netlify/
 │   ├── database/migrations/
 │   │   ├── 20261205000000_init.sql                  # Initial schema + demo room seed
@@ -224,20 +224,25 @@ nottoday/
 │       └── fallback-store.ts               # In-memory fallback when DB credentials are absent
 ├── src/
 │   ├── components/
-│   │   ├── LandingPage.tsx                 # Editorial Home page (/) with typewriter hero
-│   │   ├── HeaderBar.tsx                   # Top nav (Home | Demo | Live AI | AI Proof) + drawers
+│   │   ├── LandingPage.tsx                 # Editorial Home page (/) with WebGL1 hero & interactive preview
+│   │   ├── HeaderBar.tsx                   # Immersive floating glass navbar + drawers
 │   │   ├── SimulatorWorkspace.tsx          # 3-Step Guided Focus Ritual + Hybrid Dual-Exit
 │   │   ├── CloseDayModal.tsx               # Close My Day EOD wrap-up & overlap modal
 │   │   ├── NotificationsDrawer.tsx         # Role-based Smart Inbox + preferences + Leader Nudge
 │   │   ├── IceboxPanel.tsx                 # Deferred task vault drawer
 │   │   ├── TeamFeedPanel.tsx               # Team Check-In drawer + Demo Simulate Team Update
-│   │   ├── LiveProofPage.tsx               # Public /ai-proof read-only Postgres ledger + Load More
+│   │   ├── LiveProofPage.tsx               # Live Postgres AI Proof ledger & verification table
+│   │   ├── AiProofShowcasePage.tsx         # Public /ai-proof showcase page
 │   │   ├── SiteFooter.tsx                  # Full-bleed website footer
-│   │   ├── TypewriterPhrase.tsx            # Layout-stable hero typewriter animation
+│   │   ├── KineticPhraseRotator.tsx        # Instrument Serif blur-fade hero rotator
+│   │   ├── SilkShaderBackground.tsx        # Theme-aware WebGL1 Silk shader background
 │   │   └── WorkspaceModal.tsx              # Create / join Team Room + Quick Role picker
-│   ├── lib/api.ts                          # Typed frontend API client (auto-attaches x-room-passcode & x-member-token)
+│   ├── lib/
+│   │   ├── api.ts                          # Typed frontend API client (auto-attaches x-room-passcode & x-member-token)
+│   │   └── spotlight.ts                    # Cursor-following border spotlight handlers
 │   ├── shared/
 │   │   ├── date-utils.ts                   # Shared YYYY-MM-DD calendar date validator
+│   │   ├── role-utils.ts                   # Shared exact TEAM LEADER role matcher
 │   │   ├── simulator-engine.ts             # Zero-cost Bouncer + 5 randomized 4-role scenarios
 │   │   ├── overlap-detector.ts             # Smart Teammate Overlap & role handoff matcher
 │   │   └── types.ts                        # Shared TypeScript contracts
