@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="7" fill="#14171E"/>
+  <!-- Bespoke Swiss Geometric N-Slash Monogram (strictly 2 colors, zero overlap) -->
+  <path d="M6 6H10.5V26H6V6Z" fill="#F5F7FA"/>
+  <path d="M12.2 6H16.8L19.8 26H15.2L12.2 6Z" fill="#FF6B42"/>
+  <path d="M21.5 6H26V26H21.5V6Z" fill="#F5F7FA"/>
+</svg>

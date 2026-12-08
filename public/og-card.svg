@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <!-- Warm Sunlit Architectural Paper Canvas (Zero Dark Neon / Zero Glow Blobs) -->
+  <rect width="1200" height="630" fill="#F7F4EE"/>
+
+  <!-- Subtle Swiss Editorial Grid Hairlines -->
+  <line x1="72" y1="0" x2="72" y2="630" stroke="#E6E0D5" stroke-width="1"/>
+  <line x1="736" y1="0" x2="736" y2="630" stroke="#E6E0D5" stroke-width="1"/>
+  <line x1="0" y1="96" x2="1200" y2="96" stroke="#E6E0D5" stroke-width="1"/>
+  <line x1="0" y1="534" x2="1200" y2="534" stroke="#E6E0D5" stroke-width="1"/>
+
+  <!-- Top-Left: Bespoke Swiss N-Slash Monogram + Wordmark (No Trailing Dot) -->
+  <g transform="translate(96, 32)">
+    <path d="M0 0H6.5V32H0V0Z" fill="#171614"/>
+    <path d="M9.5 0H16.5L22.5 32H15.5L9.5 0Z" fill="#D9481E"/>
+    <path d="M25.5 0H32V32H25.5V0Z" fill="#171614"/>
+    <text x="46" y="25" fill="#171614" font-family="DM Sans, -apple-system, BlinkMacSystemFont, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.8">Not<tspan font-weight="500" fill="#36332E">Today</tspan></text>
+  </g>
+
+  <!-- Top-Right Metadata -->
+  <text x="1128" y="55" text-anchor="end" fill="#5C574F" font-family="DM Mono, ui-monospace, monospace" font-size="13" letter-spacing="1.2">ASYNC FOCUS SYSTEM</text>
+
+  <!-- Left Column: Swiss Editorial Headline (1.1x line-height, -0.03em tracking) -->
+  <text x="96" y="252" fill="#171614" font-family="DM Sans, -apple-system, BlinkMacSystemFont, sans-serif" font-size="72" font-weight="700" letter-spacing="-2.4">Three priorities.</text>
+  <text x="96" y="330" fill="#171614" font-family="DM Sans, -apple-system, BlinkMacSystemFont, sans-serif" font-size="72" font-weight="700" letter-spacing="-2.4">Everything else</text>
+  <text x="96" y="408" fill="#D9481E" font-family="DM Sans, -apple-system, BlinkMacSystemFont, sans-serif" font-size="72" font-weight="700" letter-spacing="-2.4">can wait.</text>
+
+  <text x="96" y="468" fill="#36332E" font-family="DM Sans, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="400">Filter morning noise against one Weekly Goal.</text>
+
+  <!-- Right Column: Tactile Editorial Daily Sheet (3 Locked Slots + Icebox) -->
+  <g transform="translate(772, 134)">
+    <rect x="0" y="0" width="356" height="362" rx="16" fill="#FFFFFF" stroke="#DDD6C9" stroke-width="1.5"/>
+    <rect x="0" y="0" width="356" height="54" rx="16" fill="#F2EEE6"/>
+    <rect x="0" y="38" width="356" height="16" fill="#F2EEE6"/>
+    <line x1="0" y1="54" x2="356" y2="54" stroke="#E6E0D5" stroke-width="1"/>
+    <text x="24" y="33" fill="#171614" font-family="DM Mono, ui-monospace, monospace" font-size="13" font-weight="500" letter-spacing="1">TODAY'S 3 · LOCKED</text>
+    <rect x="272" y="16" width="60" height="22" rx="6" fill="#0F766E" fill-opacity="0.12"/>
+    <text x="302" y="31" text-anchor="middle" fill="#0F766E" font-family="DM Mono, ui-monospace, monospace" font-size="11" font-weight="500">3 / 3</text>
+
+    <!-- Row 01 -->
+    <g transform="translate(24, 76)">
+      <rect x="0" y="0" width="28" height="28" rx="6" fill="#0F766E"/>
+      <path d="M9 14.5L12.5 18L19.5 10.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="42" y="13" fill="#171614" font-family="DM Sans, sans-serif" font-size="15" font-weight="600">Fix webhook retry race</text>
+      <text x="42" y="30" fill="#5C574F" font-family="DM Mono, monospace" font-size="11">01 · BACKEND · 96%</text>
+    </g>
+    <line x1="24" y1="126" x2="332" y2="126" stroke="#EFEAE0" stroke-width="1"/>
+
+    <!-- Row 02 -->
+    <g transform="translate(24, 144)">
+      <rect x="0" y="0" width="28" height="28" rx="6" fill="#171614"/>
+      <text x="14" y="18" text-anchor="middle" fill="#FFFFFF" font-family="DM Mono, monospace" font-size="11" font-weight="500">02</text>
+      <text x="42" y="13" fill="#171614" font-family="DM Sans, sans-serif" font-size="15" font-weight="600">Verify mobile checkout QA</text>
+      <text x="42" y="30" fill="#5C574F" font-family="DM Mono, monospace" font-size="11">02 · QA · 91%</text>
+    </g>
+    <line x1="24" y1="194" x2="332" y2="194" stroke="#EFEAE0" stroke-width="1"/>
+
+    <!-- Row 03 -->
+    <g transform="translate(24, 212)">
+      <rect x="0" y="0" width="28" height="28" rx="6" fill="#171614"/>
+      <text x="14" y="18" text-anchor="middle" fill="#FFFFFF" font-family="DM Mono, monospace" font-size="11" font-weight="500">03</text>
+      <text x="42" y="13" fill="#171614" font-family="DM Sans, sans-serif" font-size="15" font-weight="600">Ship launch pricing copy</text>
+      <text x="42" y="30" fill="#5C574F" font-family="DM Mono, monospace" font-size="11">03 · FRONTEND · 88%</text>
+    </g>
+
+    <!-- Icebox Footer Band -->
+    <rect x="20" y="280" width="316" height="60" rx="10" fill="#F7F4EE" stroke="#E6E0D5" stroke-width="1"/>
+    <text x="36" y="304" fill="#D9481E" font-family="DM Mono, monospace" font-size="11" font-weight="600" letter-spacing="1">BOUNCED TO ICEBOX (2)</text>
+    <text x="36" y="325" fill="#5C574F" font-family="DM Sans, sans-serif" font-size="13">Confetti animation · Watch app spec</text>
+  </g>
+
+  <!-- Bottom Editorial Footer -->
+  <text x="96" y="586" fill="#5C574F" font-family="DM Mono, ui-monospace, monospace" font-size="13">NETLIFY AI GATEWAY (TYPESAFE JEV + OPENAI) · NETLIFY DATABASE (POSTGRES)</text>
+  <text x="1128" y="586" text-anchor="end" fill="#171614" font-family="DM Mono, ui-monospace, monospace" font-size="13" font-weight="500">DISCIPLINE IS SUBTRACTION</text>
+</svg>

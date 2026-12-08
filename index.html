@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NotToday — Three priorities. Everything else can wait.</title>
+    <meta
+      name="description"
+      content="NotToday is the morning focus bouncer for async teams. Filter distractions against one Weekly Goal, lock 3 daily priorities, and park noise guilt-free in the Icebox."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="NotToday — Three priorities. Everything else can wait." />
+    <meta
+      property="og:description"
+      content="Filter distractions against one Weekly Goal, lock 3 daily priorities, and sync async teams — powered by Netlify AI Gateway (TypeSafe Jev + OpenAI) and Netlify Database."
+    />
+    <meta property="og:image" content="/og-card.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NotToday — Three priorities. Everything else can wait." />
+    <meta
+      name="twitter:description"
+      content="The morning focus bouncer for async teams. Lock 3 real outcomes and park distractions guilt-free."
+    />
+    <meta name="twitter:image" content="/og-card.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      try {
+        var t = localStorage.getItem('nottoday_theme');
+        if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
