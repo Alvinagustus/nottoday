@@ -448,7 +448,7 @@ export function SimulatorWorkspace({
     <div className="w-full max-w-[1680px] mx-auto flex-1 flex flex-col justify-between px-4 sm:px-8 py-6 sm:py-8 gap-6">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(320px,32%)_1fr] gap-6 lg:gap-8 items-stretch">
         {/* LEFT 30% SATURATED TERRACOTTA BRAND ANCHOR */}
-        <aside className="rounded-2xl bg-[var(--brand-primary)] text-[#faf7f2] p-6 sm:p-7 flex flex-col justify-between gap-6 lg:sticky lg:top-20 shadow-sm">
+        <aside className="rounded-2xl bg-[var(--brand-surface)] text-[#faf7f2] p-6 sm:p-7 flex flex-col justify-between gap-6 lg:sticky lg:top-20 shadow-sm transition-colors">
           <div className="space-y-5">
             <div className="flex items-center justify-between gap-2">
               <h1 className="text-xl font-extrabold tracking-[-0.025em] leading-[1.15] text-[#faf7f2]">

@@ -375,7 +375,10 @@
 }
 
 [data-theme="dark"] .bg-\[\#EBE6DB\],
+[data-theme="dark"] .bg-\[\#EBE6DB\]\/85,
+[data-theme="dark"] .bg-\[\#EBE6DB\]\/80,
 [data-theme="dark"] .bg-\[\#EBE6DB\]\/75,
+[data-theme="dark"] .bg-\[\#EBE6DB\]\/70,
 [data-theme="dark"] .bg-\[\#EBE6DB\]\/65,
 [data-theme="dark"] .bg-\[\#EBE6DB\]\/60,
 [data-theme="dark"] .bg-\[\#EBE6DB\]\/55,

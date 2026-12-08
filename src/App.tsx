@@ -1099,48 +1099,6 @@ export default function App() {
 
     const prevIntakeTasks = intakeTasks;
     const prevIceboxItems = iceboxItems;
-    if (nextSealed && driftToPark.length > 0) {
-      const parkedSet = new Set(driftToPark.map((t) => t.id));
-      setIntakeTasks((prev) => prev.filter((t) => !parkedSet.has(t.id)));
-      const nowLabel = `TODAY • ${new Date().toTimeString().slice(0, 5)}`;
-
-      if (shouldPersistWorkspace) {
-        try {
-          const parkedResults = await Promise.all(
-            driftToPark.map((item) =>
-              parkIceboxItem({
-                workspaceSlug: session.workspaceSlug,
-                title: item.title,
-                bounceCategory: item.category === 'BUSYWORK' ? 'BUSYWORK' : 'SCOPE_CREEP',
-                alignmentScore: item.score ?? 18,
-                diagnosis: item.diagnosis ?? undefined,
-                parkedLabel: nowLabel,
-              })
-            )
-          );
-          const persistedItems = parkedResults.map((r) => r.item);
-          setIceboxItems((prev) => [...persistedItems, ...prev]);
-        } catch (err) {
-          setIntakeTasks(prevIntakeTasks);
-          setIsSyncingManifest(false);
-          handleMutationError(err, 'Could not park off-goal tasks to Icebox.');
-          return;
-        }
-      } else {
-        const localItems: IceboxItemRecord[] = driftToPark.map((t) => ({
-          id: generateLocalUuid(),
-          workspace_id: workspace?.id ?? generateLocalUuid(),
-          title: t.title,
-          bounce_category: t.category === 'BUSYWORK' ? 'BUSYWORK' : 'SCOPE_CREEP',
-          alignment_score: t.score ?? 18,
-          diagnosis: t.diagnosis,
-          parked_label: nowLabel,
-          created_at: new Date().toISOString(),
-        }));
-        setIceboxItems((prev) => [...localItems, ...prev]);
-      }
-    }
-
     const prevSlots = manifestSlots;
     const prevSealed = isManifestSealed;
     setManifestSlots(nextSlots);
@@ -1169,11 +1127,50 @@ export default function App() {
       } catch (err) {
         setManifestSlots(prevSlots);
         setIsManifestSealed(prevSealed);
-        setIntakeTasks(prevIntakeTasks);
-        setIceboxItems(prevIceboxItems);
         setIsSyncingManifest(false);
         handleMutationError(err, 'Could not save your Focus Lock.');
         return;
+      }
+    }
+
+    if (nextSealed && driftToPark.length > 0) {
+      const parkedSet = new Set(driftToPark.map((t) => t.id));
+      setIntakeTasks((prev) => prev.filter((t) => !parkedSet.has(t.id)));
+      const nowLabel = `TODAY • ${new Date().toTimeString().slice(0, 5)}`;
+
+      if (shouldPersistWorkspace) {
+        try {
+          const parkedResults = await Promise.all(
+            driftToPark.map((item) =>
+              parkIceboxItem({
+                workspaceSlug: session.workspaceSlug,
+                title: item.title,
+                bounceCategory: item.category === 'BUSYWORK' ? 'BUSYWORK' : 'SCOPE_CREEP',
+                alignmentScore: item.score ?? 18,
+                diagnosis: item.diagnosis ?? undefined,
+                parkedLabel: nowLabel,
+              })
+            )
+          );
+          const persistedItems = parkedResults.map((r) => r.item);
+          setIceboxItems((prev) => [...persistedItems, ...prev]);
+        } catch (err) {
+          setIntakeTasks(prevIntakeTasks);
+          setIceboxItems(prevIceboxItems);
+          handleMutationError(err, 'Focus Lock saved, but some off-goal items failed to park.');
+        }
+      } else {
+        const localItems: IceboxItemRecord[] = driftToPark.map((t) => ({
+          id: generateLocalUuid(),
+          workspace_id: workspace?.id ?? generateLocalUuid(),
+          title: t.title,
+          bounce_category: t.category === 'BUSYWORK' ? 'BUSYWORK' : 'SCOPE_CREEP',
+          alignment_score: t.score ?? 18,
+          diagnosis: t.diagnosis,
+          parked_label: nowLabel,
+          created_at: new Date().toISOString(),
+        }));
+        setIceboxItems((prev) => [...localItems, ...prev]);
       }
     }
 
@@ -1981,6 +1978,7 @@ export default function App() {
             });
           }
         }
+        const prevTomorrow = tomorrowSlots;
         setTomorrowSlots(mergedTomorrow);
 
         if (shouldPersistWorkspace) {
@@ -2000,8 +1998,10 @@ export default function App() {
             });
             setDbStatus(res.dbStatus);
             setTomorrowSlots(mapManifestToArmedSlots(res.manifest));
-          } catch {
-            // Keep optimistic local state
+          } catch (err) {
+            setTomorrowSlots(prevTomorrow);
+            handleMutationError(err, 'Could not carry unfinished tasks to tomorrow.');
+            return;
           }
         }
       }
@@ -2056,43 +2056,9 @@ export default function App() {
           });
           setDbStatus(res.dbStatus);
           setNotifications(res.notifications);
-        } catch {
-          // Fallback to local notifications if network fails
-          const fallbackNow = new Date().toISOString();
-          const wsId = workspace?.id ?? generateLocalUuid();
-          const localCreated: TeamNotificationRecord[] = [];
-          if (submission.notifyLeader) {
-            localCreated.push({
-              id: generateLocalUuid(),
-              workspace_id: wsId,
-              sender_name: session.memberName,
-              recipient_name: 'TEAM_LEAD',
-              kind: 'EOD_SUMMARY',
-              message: `${session.memberName} wrapped up: ${completedCount}/${totalCount} done · ${slotsToCarry.length} carried to tomorrow · ${slotsToPark.length} parked.${noteText ? ` Note: ${noteText}` : ''}`,
-              related_task: null,
-              is_read: false,
-              created_at: fallbackNow,
-            });
-          }
-          for (const tagged of submission.taggedTeammates) {
-            localCreated.push({
-              id: generateLocalUuid(),
-              workspace_id: wsId,
-              sender_name: session.memberName,
-              recipient_name: tagged.name,
-              kind: tagged.kind,
-              message:
-                tagged.kind === 'OVERLAP_ALERT'
-                  ? `${session.memberName} flagged a task overlap with you.${noteText ? ` "${noteText}"` : ''}`
-                  : `${session.memberName} tagged you in an end-of-day handoff.${noteText ? ` "${noteText}"` : ''}`,
-              related_task: tagged.taskTitle ?? null,
-              is_read: false,
-              created_at: fallbackNow,
-            });
-          }
-          if (localCreated.length > 0) {
-            setNotifications((prev) => [...localCreated, ...prev]);
-          }
+        } catch (err) {
+          handleMutationError(err, 'Could not submit End-of-Day wrap-up.');
+          return;
         }
       } else {
         const nowIso = new Date().toISOString();
