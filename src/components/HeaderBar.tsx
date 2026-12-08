@@ -59,7 +59,7 @@ export function HeaderBar({
   useEffect(() => {
     const handleScroll = () => {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
-      setIsScrolled(y > 18);
+      setIsScrolled((prev) => (prev ? y > 8 : y > 24));
       const maxScroll = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight
@@ -108,15 +108,14 @@ export function HeaderBar({
     >
       <div
         {...(isScrolled ? spotlightHandlers : {})}
-        style={
+        style={{
+          maxWidth: isScrolled ? '1440px' : '2200px',
+          ...(isScrolled ? { '--spot-size': '260px' } : {}),
+        } as React.CSSProperties}
+        className={`pointer-events-auto relative overflow-hidden w-full mx-auto border backdrop-blur-xl transition-[max-width,border-radius,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isScrolled
-            ? ({ '--spot-size': '260px' } as React.CSSProperties)
-            : undefined
-        }
-        className={`pointer-events-auto relative overflow-hidden mx-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isScrolled
-            ? 'border-spotlight max-w-[1440px] rounded-2xl border border-[var(--border-hover)] bg-[var(--bg-elevated)]/82 backdrop-blur-xl shadow-[0_14px_38px_-12px_rgba(15,15,20,0.22)]'
-            : 'w-full paper-topbar'
+            ? 'border-spotlight rounded-2xl border-[var(--border-hover)] bg-[var(--bg-elevated)]/82 shadow-[0_14px_38px_-12px_rgba(15,15,20,0.22)]'
+            : 'rounded-none border-transparent border-b-[var(--border-default)] bg-[var(--bg-topbar)] shadow-none'
         }`}
       >
         <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-8 min-h-[62px] py-2 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
