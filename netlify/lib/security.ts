@@ -218,3 +218,39 @@ export function recordPinFailure(key: string, now = Date.now()): void {
 export function clearPinFailures(key: string): void {
   pinFailureMap.delete(key);
 }
+
+/**
+ * Shared sliding-window Room Passcode check with 429 rate limiting and 403 error response.
+ * Returns null when authorized, or a ready-to-return 429/403 Response.
+ */
+export async function enforceRoomPasscodeRateLimit(
+  req: Request,
+  slug: string,
+  verifyFn: (passcode: string | null) => Promise<{ found: boolean; authorized: boolean }>
+): Promise<Response | null> {
+  const rateKey = getClientRateKey(req, slug);
+  if (isPinRateLimited(rateKey)) {
+    return Response.json(
+      {
+        error: 'Too many incorrect Room Passcode attempts. Please wait a few minutes.',
+        code: 'RATE_LIMITED',
+      },
+      { status: 429 }
+    );
+  }
+  const auth = await verifyFn(req.headers.get('x-room-passcode'));
+  if (auth.found && !auth.authorized) {
+    recordPinFailure(rateKey);
+    return Response.json(
+      {
+        error: 'This Team Room is protected. Enter the correct Room Passcode.',
+        code: 'ROOM_PASSCODE_REQUIRED',
+      },
+      { status: 403 }
+    );
+  }
+  if (auth.found && auth.authorized) {
+    clearPinFailures(rateKey);
+  }
+  return null;
+}

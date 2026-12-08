@@ -1,6 +1,11 @@
 import type { Config, Context } from '@netlify/functions';
 import type { ApiErrorResponse } from '../../src/shared/types';
 import {
+  enforceRoomPasscodeRateLimit,
+  MissingSigningSecretError,
+  verifyMemberSessionToken,
+} from '../lib/security';
+import {
   createWorkspaceRepo,
   WorkspaceNotFoundError,
   type WorkspaceRepo,
@@ -115,16 +120,33 @@ export function createIceboxHandler(deps?: IceboxDeps) {
       }
 
       if (typeof repo.verifyWorkspacePasscode === 'function') {
-        const auth = await repo.verifyWorkspacePasscode(
-          workspaceSlug,
-          req.headers.get('x-room-passcode')
+        const denied = await enforceRoomPasscodeRateLimit(req, workspaceSlug, (pin) =>
+          repo.verifyWorkspacePasscode!(workspaceSlug, pin)
         );
-        if (auth.found && !auth.authorized) {
-          return errorResponse(403, {
-            error: 'This Team Room is protected. Enter the correct Room Passcode.',
-            code: 'ROOM_PASSCODE_REQUIRED',
-          });
+        if (denied) return denied;
+      }
+
+      const rawMemberToken = req.headers.get('x-member-token');
+      if (!rawMemberToken?.trim()) {
+        return errorResponse(401, {
+          error: 'A valid member session token (x-member-token) is required to park items.',
+          code: 'MEMBER_TOKEN_REQUIRED',
+        });
+      }
+      let postClaims: ReturnType<typeof verifyMemberSessionToken>;
+      try {
+        postClaims = verifyMemberSessionToken(rawMemberToken);
+      } catch (err) {
+        if (err instanceof MissingSigningSecretError) {
+          return errorResponse(503, { error: err.message, code: err.code });
         }
+        throw err;
+      }
+      if (!postClaims || postClaims.slug !== workspaceSlug) {
+        return errorResponse(403, {
+          error: 'Invalid or expired member session token for this Team Room.',
+          code: 'INVALID_MEMBER_TOKEN',
+        });
       }
 
       try {
@@ -161,26 +183,41 @@ export function createIceboxHandler(deps?: IceboxDeps) {
         });
       }
 
-      const roomPasscodeHeader = req.headers.get('x-room-passcode');
-      if (workspaceSlug && typeof repo.verifyWorkspacePasscode === 'function') {
-        const auth = await repo.verifyWorkspacePasscode(
-          workspaceSlug,
-          roomPasscodeHeader
+      if (!workspaceSlug) {
+        return errorResponse(400, {
+          error: 'Query parameter "workspaceSlug" is required.',
+          code: 'INVALID_INPUT',
+        });
+      }
+
+      if (typeof repo.verifyWorkspacePasscode === 'function') {
+        const denied = await enforceRoomPasscodeRateLimit(req, workspaceSlug, (pin) =>
+          repo.verifyWorkspacePasscode!(workspaceSlug, pin)
         );
-        if (auth.found && !auth.authorized) {
-          return errorResponse(403, {
-            error: 'This Team Room is protected. Enter the correct Room Passcode.',
-            code: 'ROOM_PASSCODE_REQUIRED',
-          });
+        if (denied) return denied;
+      }
+
+      const rawDeleteToken = req.headers.get('x-member-token');
+      if (!rawDeleteToken?.trim()) {
+        return errorResponse(401, {
+          error: 'A valid member session token (x-member-token) is required to delete Icebox items.',
+          code: 'MEMBER_TOKEN_REQUIRED',
+        });
+      }
+      let deleteClaims: ReturnType<typeof verifyMemberSessionToken>;
+      try {
+        deleteClaims = verifyMemberSessionToken(rawDeleteToken);
+      } catch (err) {
+        if (err instanceof MissingSigningSecretError) {
+          return errorResponse(503, { error: err.message, code: err.code });
         }
-      } else if (typeof repo.verifyIceboxItemPasscode === 'function') {
-        const auth = await repo.verifyIceboxItemPasscode(id, roomPasscodeHeader);
-        if (auth.found && !auth.authorized) {
-          return errorResponse(403, {
-            error: 'This Team Room is protected. Enter the correct Room Passcode.',
-            code: 'ROOM_PASSCODE_REQUIRED',
-          });
-        }
+        throw err;
+      }
+      if (!deleteClaims || deleteClaims.slug !== workspaceSlug) {
+        return errorResponse(403, {
+          error: 'Invalid or expired member session token for this Team Room.',
+          code: 'INVALID_MEMBER_TOKEN',
+        });
       }
 
       const { dbStatus, deletedId } = await repo.deleteIceboxItem(

@@ -9,7 +9,11 @@ import type {
 import { type DatabaseClient, withDbFallback } from '../lib/db';
 import type { FallbackStore } from '../lib/fallback-store';
 import {
+  clearPinFailures,
+  getClientRateKey,
+  isPinRateLimited,
   MissingSigningSecretError,
+  recordPinFailure,
   verifyMemberSessionToken,
   verifyRoomPasscodeHash,
 } from '../lib/security';
@@ -146,6 +150,13 @@ export function createEodWrapupHandler(deps?: EodWrapupDeps) {
       }
 
       const workspaceSlug = rawSlug.toLowerCase();
+      const getRateKey = getClientRateKey(req, workspaceSlug);
+      if (isPinRateLimited(getRateKey)) {
+        return errorResponse(429, {
+          error: 'Too many incorrect Room Passcode attempts. Please wait a few minutes.',
+          code: 'RATE_LIMITED',
+        });
+      }
       const roomPasscodeHeader = req.headers.get('x-room-passcode');
       const { dbStatus, data } = await withDbFallback<{
         found: boolean;
@@ -192,11 +203,13 @@ export function createEodWrapupHandler(deps?: EodWrapupDeps) {
         });
       }
       if (!data.authorized) {
+        recordPinFailure(getRateKey);
         return errorResponse(403, {
           error: 'This Team Room is protected. Enter the correct Room Passcode.',
           code: 'ROOM_PASSCODE_REQUIRED',
         });
       }
+      clearPinFailures(getRateKey);
 
       return Response.json(
         { dbStatus, notifications: data.notifications },
@@ -417,6 +430,13 @@ export function createEodWrapupHandler(deps?: EodWrapupDeps) {
         });
       }
 
+      const postRateKey = getClientRateKey(req, workspaceSlug);
+      if (isPinRateLimited(postRateKey)) {
+        return errorResponse(429, {
+          error: 'Too many incorrect Room Passcode attempts. Please wait a few minutes.',
+          code: 'RATE_LIMITED',
+        });
+      }
       const roomPasscodeHeader = req.headers.get('x-room-passcode');
       const { dbStatus, data } = await withDbFallback<{
         found: boolean;
@@ -520,11 +540,13 @@ export function createEodWrapupHandler(deps?: EodWrapupDeps) {
         });
       }
       if (!data.authorized) {
+        recordPinFailure(postRateKey);
         return errorResponse(403, {
           error: 'This Team Room is protected. Enter the correct Room Passcode.',
           code: 'ROOM_PASSCODE_REQUIRED',
         });
       }
+      clearPinFailures(postRateKey);
 
       return Response.json(
         {
@@ -609,6 +631,13 @@ export function createEodWrapupHandler(deps?: EodWrapupDeps) {
         });
       }
 
+      const patchRateKey = getClientRateKey(req, workspaceSlug);
+      if (isPinRateLimited(patchRateKey)) {
+        return errorResponse(429, {
+          error: 'Too many incorrect Room Passcode attempts. Please wait a few minutes.',
+          code: 'RATE_LIMITED',
+        });
+      }
       const roomPasscodeHeader = req.headers.get('x-room-passcode');
       const { dbStatus, data } = await withDbFallback<{
         found: boolean;
@@ -683,11 +712,13 @@ export function createEodWrapupHandler(deps?: EodWrapupDeps) {
         });
       }
       if (!data.authorized) {
+        recordPinFailure(patchRateKey);
         return errorResponse(403, {
           error: 'This Team Room is protected. Enter the correct Room Passcode.',
           code: 'ROOM_PASSCODE_REQUIRED',
         });
       }
+      clearPinFailures(patchRateKey);
 
       return Response.json(
         { dbStatus, notifications: data.notifications },

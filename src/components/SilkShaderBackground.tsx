@@ -443,15 +443,15 @@ export function SilkShaderBackground({ className = '' }: SilkShaderBackgroundPro
     const resizeObserver = new ResizeObserver(syncSize);
     resizeObserver.observe(canvas);
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
     let rafId: number | null = null;
     let lastTimestamp = performance.now();
     let elapsedSeconds = 0;
 
-    const renderFrame = (now: number) => {
-      const dt = Math.min(0.1, Math.max(0, (now - lastTimestamp) / 1000));
-      lastTimestamp = now;
-      elapsedSeconds += dt;
-
+    const drawSingleFrame = () => {
       gl.uniform4f(
         uSceneLoc,
         canvas.width,
@@ -460,10 +460,21 @@ export function SilkShaderBackground({ className = '' }: SilkShaderBackgroundPro
         4.0
       );
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    const renderFrame = (now: number) => {
+      const dt = Math.min(0.1, Math.max(0, (now - lastTimestamp) / 1000));
+      lastTimestamp = now;
+      elapsedSeconds += dt;
+      drawSingleFrame();
       rafId = window.requestAnimationFrame(renderFrame);
     };
 
     const startLoop = () => {
+      if (prefersReducedMotion) {
+        drawSingleFrame();
+        return;
+      }
       if (rafId !== null) return;
       lastTimestamp = performance.now();
       rafId = window.requestAnimationFrame(renderFrame);
@@ -483,6 +494,12 @@ export function SilkShaderBackground({ className = '' }: SilkShaderBackgroundPro
       }
     };
 
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      stopLoop();
+    };
+
+    canvas.addEventListener('webglcontextlost', handleContextLost);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     if (document.visibilityState !== 'hidden') {
       startLoop();
@@ -490,6 +507,7 @@ export function SilkShaderBackground({ className = '' }: SilkShaderBackgroundPro
 
     return () => {
       stopLoop();
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       themeObserver.disconnect();
       resizeObserver.disconnect();

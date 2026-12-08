@@ -47,8 +47,8 @@ export function HeaderBar({
 }: HeaderBarProps) {
   const isWorkspaceRoute = route === 'simulator' || route === 'live';
   const [isScrolled, setIsScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const navRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<Partial<Record<AppRoute, HTMLButtonElement | null>>>({});
   const [pillStyle, setPillStyle] = useState<{ left: number; width: number; ready: boolean }>({
     left: 0,
@@ -57,19 +57,32 @@ export function HeaderBar({
   });
 
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId: number | null = null;
+
+    const updateScroll = () => {
+      rafId = null;
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       setIsScrolled((prev) => (prev ? y > 8 : y > 24));
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
+      if (progressBarRef.current) {
+        const maxScroll = Math.max(
+          1,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        const progress = Math.min(1, Math.max(0, y / maxScroll));
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
     };
-    handleScroll();
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateScroll);
+    };
+
+    updateScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
     return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
@@ -317,8 +330,9 @@ export function HeaderBar({
           className="h-[2px] w-full bg-transparent overflow-hidden"
         >
           <div
-            className="h-full w-full origin-left bg-[var(--brand-primary)]/80 transition-transform duration-100 ease-out"
-            style={{ transform: `scaleX(${scrollProgress})` }}
+            ref={progressBarRef}
+            className="h-full w-full origin-left bg-[var(--brand-primary)]/80"
+            style={{ transform: 'scaleX(0)' }}
           />
         </div>
       </div>

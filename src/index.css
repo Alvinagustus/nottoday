@@ -389,6 +389,11 @@
   background-color: var(--bg-subtle) !important;
 }
 
+[data-theme="dark"] .bg-\[\#1A1917\] {
+  background-color: var(--bg-elevated) !important;
+  color: var(--ink-primary) !important;
+}
+
 [data-theme="dark"] .bg-\[\#FFF7ED\] {
   background-color: var(--brand-tint) !important;
 }
@@ -446,7 +451,8 @@
   color: var(--brand-primary) !important;
 }
 
-[data-theme="dark"] .text-\[\#92400E\] {
+[data-theme="dark"] .text-\[\#92400E\],
+[data-theme="dark"] .text-\[\#78350F\] {
   color: var(--warning) !important;
 }
 

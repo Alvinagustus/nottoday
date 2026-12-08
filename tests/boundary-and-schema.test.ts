@@ -44,17 +44,16 @@ function makeJsonRequest(
     ...headers,
   };
   if (
-    url.includes('/api/manifests') &&
+    (url.includes('/api/manifests') || url.includes('/api/icebox')) &&
     !finalHeaders['x-member-token'] &&
     typeof body === 'object' &&
     body !== null &&
-    typeof (body as Record<string, unknown>).workspaceSlug === 'string' &&
-    typeof (body as Record<string, unknown>).memberName === 'string'
+    typeof (body as Record<string, unknown>).workspaceSlug === 'string'
   ) {
     const b = body as Record<string, unknown>;
     finalHeaders['x-member-token'] = signMemberSessionToken({
       slug: String(b.workspaceSlug),
-      memberName: String(b.memberName),
+      memberName: typeof b.memberName === 'string' ? b.memberName : 'Tester',
       memberRole: typeof b.memberRole === 'string' ? b.memberRole : 'BUILDER',
     });
   }
@@ -566,7 +565,16 @@ describe('Boundary & Adversarial Probes: Workspaces, Manifests & Icebox', () => 
     const wrongSlugDelete = await iceboxHandler(
       new Request(
         `https://nottoday.test/api/icebox?id=${createdItem.id}&workspaceSlug=other-team-w50`,
-        { method: 'DELETE' }
+        {
+          method: 'DELETE',
+          headers: {
+            'x-member-token': signMemberSessionToken({
+              slug: 'other-team-w50',
+              memberName: 'Attacker',
+              memberRole: 'BUILDER',
+            }),
+          },
+        }
       )
     );
     expect(wrongSlugDelete.status).toBe(404);

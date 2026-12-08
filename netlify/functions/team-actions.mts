@@ -2,6 +2,7 @@ import type { Config, Context } from '@netlify/functions';
 import { parseOptionalIsoDate } from '../../src/shared/date-utils';
 import type { ApiErrorResponse, TeamActionType } from '../../src/shared/types';
 import {
+  enforceRoomPasscodeRateLimit,
   isLeaderRole,
   MissingSigningSecretError,
   verifyMemberSessionToken,
@@ -126,16 +127,10 @@ export function createTeamActionsHandler(deps?: TeamActionsDeps) {
     }
 
     if (typeof repo.verifyWorkspacePasscode === 'function') {
-      const auth = await repo.verifyWorkspacePasscode(
-        workspaceSlug,
-        req.headers.get('x-room-passcode')
+      const denied = await enforceRoomPasscodeRateLimit(req, workspaceSlug, (pin) =>
+        repo.verifyWorkspacePasscode!(workspaceSlug, pin)
       );
-      if (auth.found && !auth.authorized) {
-        return errorResponse(403, {
-          error: 'This Team Room is protected. Enter the correct Room Passcode.',
-          code: 'ROOM_PASSCODE_REQUIRED',
-        });
-      }
+      if (denied) return denied;
     }
 
     if (typeof repo.applyTeamAction !== 'function') {

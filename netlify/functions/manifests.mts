@@ -2,6 +2,7 @@ import type { Config, Context } from '@netlify/functions';
 import { parseOptionalIsoDate } from '../../src/shared/date-utils';
 import type { ApiErrorResponse, BounceCategory } from '../../src/shared/types';
 import {
+  enforceRoomPasscodeRateLimit,
   MissingSigningSecretError,
   verifyMemberSessionToken,
 } from '../lib/security';
@@ -367,16 +368,10 @@ export function createManifestsHandler(deps?: ManifestsDeps) {
       }
 
       if (typeof repo.verifyWorkspacePasscode === 'function') {
-        const auth = await repo.verifyWorkspacePasscode(
-          workspaceSlug,
-          req.headers.get('x-room-passcode')
+        const denied = await enforceRoomPasscodeRateLimit(req, workspaceSlug, (pin) =>
+          repo.verifyWorkspacePasscode!(workspaceSlug, pin)
         );
-        if (auth.found && !auth.authorized) {
-          return errorResponse(403, {
-            error: 'This Team Room is protected. Enter the correct Room Passcode.',
-            code: 'ROOM_PASSCODE_REQUIRED',
-          });
-        }
+        if (denied) return denied;
       }
 
       const rawMemberToken = req.headers.get('x-member-token');
@@ -508,16 +503,10 @@ export function createManifestsHandler(deps?: ManifestsDeps) {
       }
 
       if (typeof repo.verifyWorkspacePasscode === 'function') {
-        const auth = await repo.verifyWorkspacePasscode(
-          workspaceSlug,
-          req.headers.get('x-room-passcode')
+        const denied = await enforceRoomPasscodeRateLimit(req, workspaceSlug, (pin) =>
+          repo.verifyWorkspacePasscode!(workspaceSlug, pin)
         );
-        if (auth.found && !auth.authorized) {
-          return errorResponse(403, {
-            error: 'This Team Room is protected. Enter the correct Room Passcode.',
-            code: 'ROOM_PASSCODE_REQUIRED',
-          });
-        }
+        if (denied) return denied;
       }
 
       const patchDateRes = parseOptionalManifestDate(body.manifestDate);
@@ -583,6 +572,7 @@ export function createManifestsHandler(deps?: ManifestsDeps) {
               senderName: manifest.member_name,
               senderRole: manifest.member_role,
               taskTitle: slot.task_title,
+              manifestDate: manifest.manifest_date,
             });
           } catch (err) {
             console.warn('[nottoday] downstream handoff notification failed', err instanceof Error ? err.message : err);

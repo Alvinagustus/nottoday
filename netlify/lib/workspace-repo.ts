@@ -133,6 +133,7 @@ export interface HandoffInput {
   senderName: string;
   senderRole: string;
   taskTitle: string;
+  manifestDate?: string;
 }
 
 interface PlannedNotification {
@@ -2021,7 +2022,8 @@ export function createWorkspaceRepo(customStore?: FallbackStore): WorkspaceRepo 
           `;
           if (wsRows.length === 0) return [] as TeamNotificationRecord[];
           const workspace = mapWorkspaceRow(wsRows[0]);
-          const details = await fetchPgWorkspaceDetails(db, workspace);
+          const effectiveDate = input.manifestDate ?? todayDateString();
+          const details = await fetchPgWorkspaceDetails(db, workspace, effectiveDate);
           const targets = getDownstreamHandoffTargets(
             input.senderName,
             input.senderRole,
@@ -2051,7 +2053,7 @@ export function createWorkspaceRepo(customStore?: FallbackStore): WorkspaceRepo 
                 AND sender_name = ${clipName(input.senderName)}
                 AND recipient_name = ${clipName(t.recipientName)}
                 AND related_task = ${input.taskTitle}
-                AND created_at::date = CURRENT_DATE
+                AND created_at::date = ${effectiveDate}::date
             `;
             const lastHandoffTime = dup[0]?.latest_handoff
               ? new Date(dup[0].latest_handoff).getTime()
@@ -2080,7 +2082,7 @@ export function createWorkspaceRepo(customStore?: FallbackStore): WorkspaceRepo 
                 AND sender_name = ${clipName(input.senderName)}
                 AND recipient_name = 'TEAM_LEAD'
                 AND related_task = ${input.taskTitle}
-                AND created_at::date = CURRENT_DATE
+                AND created_at::date = ${effectiveDate}::date
             `;
             const lastDigestTime = leaderDup[0]?.latest_digest
               ? new Date(leaderDup[0].latest_digest).getTime()

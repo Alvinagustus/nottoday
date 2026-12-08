@@ -1021,15 +1021,28 @@ export default function App() {
     setManifestSlots((prev) => prev.filter((s) => s.id !== id));
   };
 
+  const handleMutationError = (err: unknown, fallbackMessage: string) => {
+    const message = err instanceof Error ? err.message : fallbackMessage;
+    if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+      setManifestError(message || 'Session expired — reconnect in Team Room to save.');
+      showToast(message || 'Session expired — reconnect in Team Room to save.', 'info');
+      setIsWorkspaceModalOpen(true);
+      return;
+    }
+    setManifestError(message || fallbackMessage);
+    showToast(message || fallbackMessage, 'info');
+  };
+
   const handleParkToIcebox = async (task: IntakeTask) => {
     const bounceCategory: BounceCategory =
       task.category === 'BUSYWORK' ? 'BUSYWORK' : 'SCOPE_CREEP';
     const score = task.score ?? 20;
     const parkedLabel = `TODAY • ${new Date().toTimeString().slice(0, 5)}`;
 
+    const prevIntake = intakeTasks;
+    const prevSlots = manifestSlots;
     setIntakeTasks((prev) => prev.filter((t) => t.id !== task.id));
     setManifestSlots((prev) => prev.filter((s) => s.id !== task.id));
-    showToast('Parked safely in Icebox', 'info');
 
     if (shouldPersistWorkspace) {
       try {
@@ -1043,12 +1056,17 @@ export default function App() {
         });
         setDbStatus(res.dbStatus);
         setIceboxItems((prev) => [res.item, ...prev]);
+        showToast('Parked safely in Icebox', 'info');
         return;
-      } catch {
-        // Fallback locally
+      } catch (err) {
+        setIntakeTasks(prevIntake);
+        setManifestSlots(prevSlots);
+        handleMutationError(err, 'Could not park item to Icebox.');
+        return;
       }
     }
 
+    showToast('Parked safely in Icebox', 'info');
     setIceboxItems((prev) => [
       {
         id: generateLocalUuid(),
@@ -1109,6 +1127,8 @@ export default function App() {
       }
     }
 
+    const prevSlots = manifestSlots;
+    const prevSealed = isManifestSealed;
     setManifestSlots(nextSlots);
     setIsManifestSealed(nextSealed);
 
@@ -1133,12 +1153,11 @@ export default function App() {
         setDbStatus(res.dbStatus);
         setManifestSlots(mapManifestToArmedSlots(res.manifest));
       } catch (err) {
-        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
-          setManifestError(err.message || 'Session expired — reconnect in Team Room to save.');
-          setIsWorkspaceModalOpen(true);
-          setIsSyncingManifest(false);
-          return;
-        }
+        setManifestSlots(prevSlots);
+        setIsManifestSealed(prevSealed);
+        setIsSyncingManifest(false);
+        handleMutationError(err, 'Could not save your Focus Lock.');
+        return;
       }
     }
 
@@ -1164,6 +1183,7 @@ export default function App() {
     if (slotIdx === -1) return;
     const slotOrder = (slotIdx + 1) as 1 | 2 | 3 | 4;
 
+    const prevSlots = manifestSlots;
     setManifestSlots((prev) =>
       prev.map((s) =>
         s.id === id
@@ -1191,10 +1211,9 @@ export default function App() {
         });
         setDbStatus(res.dbStatus);
       } catch (err) {
-        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
-          showToast(err.message || 'Session expired — reconnect in Team Room to save.', 'info');
-          setIsWorkspaceModalOpen(true);
-        }
+        setManifestSlots(prevSlots);
+        handleMutationError(err, 'Could not update task completion.');
+        return;
       }
     }
 
@@ -1248,6 +1267,7 @@ export default function App() {
       return;
     }
 
+    const prevTomorrow = tomorrowSlots;
     const nextTomorrow: ArmedSlot[] = [
       ...tomorrowSlots,
       { id: generateLocalUuid(), title: task.title, score: task.score ?? 90, completed: false },
@@ -1271,8 +1291,10 @@ export default function App() {
         });
         setDbStatus(res.dbStatus);
         setTomorrowSlots(mapManifestToArmedSlots(res.manifest));
-      } catch {
-        // Keep local
+      } catch (err) {
+        setTomorrowSlots(prevTomorrow);
+        handleMutationError(err, 'Could not queue task for tomorrow.');
+        return;
       }
     }
     setTelemetryMsg(`Queued "${task.title.slice(0, 34)}" for tomorrow morning.`);
@@ -1280,6 +1302,7 @@ export default function App() {
   };
 
   const handleRemoveTomorrowSlot = async (id: string) => {
+    const prevTomorrow = tomorrowSlots;
     const nextTomorrow = tomorrowSlots.filter((s) => s.id !== id);
     setTomorrowSlots(nextTomorrow);
     if (shouldPersistWorkspace) {
@@ -1297,8 +1320,9 @@ export default function App() {
             alignmentScore: s.score,
           })),
         });
-      } catch {
-        // Ignore
+      } catch (err) {
+        setTomorrowSlots(prevTomorrow);
+        handleMutationError(err, 'Could not remove tomorrow task.');
       }
     }
   };
@@ -1308,6 +1332,7 @@ export default function App() {
     if (!isManifestSealed || core.length !== 3 || !core.every((s) => s.completed)) return;
     if (manifestSlots.length >= 4 || (task.score ?? 0) < 85) return;
 
+    const prevSlots = manifestSlots;
     const bonus: ArmedSlot = {
       id: task.id,
       title: task.title,
@@ -1337,8 +1362,10 @@ export default function App() {
         });
         setDbStatus(res.dbStatus);
         setManifestSlots(mapManifestToArmedSlots(res.manifest));
-      } catch {
-        // Keep local
+      } catch (err) {
+        setManifestSlots(prevSlots);
+        handleMutationError(err, 'Could not claim +1 Overtime Bonus.');
+        return;
       }
     }
     setTelemetryMsg(`Claimed +1 Overtime Bonus: "${task.title.slice(0, 36)}".`);
@@ -1445,8 +1472,14 @@ export default function App() {
     if (shouldPersistWorkspace) {
       try {
         await deleteIceboxItem(id, session.workspaceSlug);
-      } catch {
-        // Ignore
+      } catch (err) {
+        setIceboxBusyIds((prev) => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
+        handleMutationError(err, 'Could not delete Icebox item.');
+        return;
       }
     }
     setIceboxBusyIds((prev) => {

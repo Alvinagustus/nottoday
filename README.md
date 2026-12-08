@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/AI_Gateway-TypeSafe_Jev_%2B_OpenAI-14171E?style=flat-square" alt="Netlify AI Gateway Hybrid" height="20" />
   <img src="https://img.shields.io/badge/Database-Netlify_Postgres-0F766E?style=flat-square" alt="Netlify Database" height="20" />
   <img src="https://img.shields.io/badge/Stack-React_19_%E2%80%A2_Vite_8_%E2%80%A2_Tailwind_v4-334155?style=flat-square" alt="Tech Stack" height="20" />
-  <img src="https://img.shields.io/badge/Vitest-63%2F63_Passing-0F766E?style=flat-square" alt="Vitest 63/63 Passing" height="20" />
+  <img src="https://img.shields.io/badge/Vitest-64%2F64_Passing-0F766E?style=flat-square" alt="Vitest 64/64 Passing" height="20" />
 </p>
 
 > **Discipline is subtraction.** *The Morning Focus Bouncer for Async Teams.*
@@ -244,7 +244,7 @@ nottoday/
 │   │   └── types.ts                        # Shared TypeScript contracts
 │   ├── App.tsx
 │   └── index.css                           # Warm Sunlit Paper & Linen Glass design tokens
-├── tests/                                  # 7 Vitest suites (63 tests)
+├── tests/                                  # 7 Vitest suites (64 tests)
 ├── netlify.toml                            # Build, functions, and SPA redirect config
 └── vite.config.ts                          # Vite + Tailwind v4 + @netlify/vite-plugin config
 ```
@@ -286,17 +286,17 @@ Copy `.env.example` to `.env` for local overrides or configure in **Netlify Site
 
 ```bash
 npm run typecheck   # Strict TypeScript check (tsc --noEmit)
-npm test            # 63 Vitest tests (Bouncer, AI Assist, Team Actions, Auth, Room Passcode, EOD, schema)
+npm test            # 64 Vitest tests (Bouncer, AI Assist, Team Actions, Auth, Room Passcode, EOD, schema)
 npm run build       # Production Vite bundle
 ```
 
 ### Verified Production Readiness (Unit Suite + Local PGlite Postgres E2E)
 
-Core workflows have been verified across the automated Vitest suite (`63/63` passing) and local PostgreSQL (`PGlite`, `dbStatus: CONNECTED`) E2E probes:
+Core workflows have been verified across the automated Vitest suite (`64/64` passing) and local PostgreSQL (`PGlite`, `dbStatus: CONNECTED`) E2E probes:
 
 | Verified Flow | Scope | Status |
 | :--- | :--- | :---: |
-| **Typecheck + Unit & Integration Suite** | `tsc --noEmit`, 7 Vitest suites (**63/63 passing**), `vite build` | PASS |
+| **Typecheck + Unit & Integration Suite** | `tsc --noEmit`, 7 Vitest suites (**64/64 passing**), `vite build` | PASS |
 | **Room Passcode & Member Auth** | Salted `scrypt` room PIN (`403` on missing/wrong PIN, per-instance best-effort `429` rate limit), mandatory HMAC `x-member-token` (`401`/`403`), creator-guaranteed `TEAM LEADER`, same-name auto-disambiguation | PASS |
 | **Hybrid AI Suite (`sharpen_goal`, `bouncer-audit`, `midday_triage`, `eod_brief`)** | TypeSafe Jev System One + OpenAI `gpt-4.1-mini` System Two via Netlify AI Gateway, strict JSON schema, durable atomic Postgres attempt-based quota caps (`20` + `30`) | PASS |
 | **Multi-User Postgres Team Sync (`/api/team-actions` + `/api/manifests`)** | Transactional (`BEGIN/COMMIT/ROLLBACK`) Leader `ASSIGN` & `REVISION`, QA `FLAG_BUG` (auto-reopen + CC `TEAM_LEAD`), `NUDGE`, timezone-safe `manifestDate` & `clientToday` `+1 Overtime Bonus` (Slot 4), server-side downstream `HANDOFF_TAG`, and `Close My Day` + Tomorrow Queue | PASS |

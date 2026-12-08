@@ -418,15 +418,26 @@ describe('Workspace, Manifest, and Icebox API flows', () => {
     const workspaceRepo = createWorkspaceRepo(store);
     const iceboxHandler = createIceboxHandler({ repo: workspaceRepo });
 
+    const iceboxToken = signMemberSessionToken({
+      slug: 'core-product-w50',
+      memberName: 'Alex Rivera',
+      memberRole: 'TEAM LEADER',
+    });
+
     const createRes = await iceboxHandler(
-      jsonRequest('https://nottoday.test/api/icebox', 'POST', {
-        workspaceSlug: 'core-product-w50',
-        title: 'Build referral leaderboard widget',
-        bounceCategory: 'SCOPE_CREEP',
-        alignmentScore: 19,
-        diagnosis: 'Midday stray idea intercepted.',
-        parkedLabel: 'MIDDAY',
-      })
+      jsonRequest(
+        'https://nottoday.test/api/icebox',
+        'POST',
+        {
+          workspaceSlug: 'core-product-w50',
+          title: 'Build referral leaderboard widget',
+          bounceCategory: 'SCOPE_CREEP',
+          alignmentScore: 19,
+          diagnosis: 'Midday stray idea intercepted.',
+          parkedLabel: 'MIDDAY',
+        },
+        { 'x-member-token': iceboxToken }
+      )
     );
     expect(createRes.status).toBe(201);
     const created = (await createRes.json()) as {
@@ -439,7 +450,7 @@ describe('Workspace, Manifest, and Icebox API flows', () => {
     const badUuidRes = await iceboxHandler(
       new Request(
         'https://nottoday.test/api/icebox?id=not-a-valid-uuid&workspaceSlug=core-product-w50',
-        { method: 'DELETE' }
+        { method: 'DELETE', headers: { 'x-member-token': iceboxToken } }
       )
     );
     expect(badUuidRes.status).toBe(400);
@@ -448,7 +459,7 @@ describe('Workspace, Manifest, and Icebox API flows', () => {
     const missingUuidRes = await iceboxHandler(
       new Request(
         'https://nottoday.test/api/icebox?id=99999999-9999-4999-8999-999999999999&workspaceSlug=core-product-w50',
-        { method: 'DELETE' }
+        { method: 'DELETE', headers: { 'x-member-token': iceboxToken } }
       )
     );
     expect(missingUuidRes.status).toBe(404);
@@ -456,7 +467,7 @@ describe('Workspace, Manifest, and Icebox API flows', () => {
     const deleteRes = await iceboxHandler(
       new Request(
         `https://nottoday.test/api/icebox?id=${created.item.id}&workspaceSlug=core-product-w50`,
-        { method: 'DELETE' }
+        { method: 'DELETE', headers: { 'x-member-token': iceboxToken } }
       )
     );
     expect(deleteRes.status).toBe(200);
@@ -907,5 +918,86 @@ describe('Workspace, Manifest, and Icebox API flows', () => {
     }>;
     const alvNotif = leaderNotifs.find((n) => n.sender_name.startsWith('Alv'));
     expect(alvNotif?.kind).toBe('LEADER_NUDGE');
+  });
+
+  it('requires x-member-token and workspaceSlug on /api/icebox and rate-limits wrong room PINs', async () => {
+    const store = createFallbackStore();
+    const repo = createWorkspaceRepo(store);
+    const workspacesHandler = createWorkspacesHandler({ repo });
+    const iceboxHandler = createIceboxHandler({ repo });
+
+    const createRoom = await workspacesHandler(
+      jsonRequest('https://nottoday.test/api/workspaces', 'POST', {
+        mode: 'create',
+        slug: 'icebox-pin-room',
+        name: 'Icebox PIN Room',
+        weeklyNorthStar: 'Lock icebox security',
+        memberName: 'Alv',
+        memberRole: 'TEAM LEADER',
+        roomPasscode: '9988',
+        manifestDate: '2026-12-08',
+      })
+    );
+    expect(createRoom.status).toBe(201);
+    const token = (await createRoom.json()).memberToken as string;
+
+    // 1. Unauthenticated POST /api/icebox (even with valid room PIN) -> 401
+    const unauthPost = await iceboxHandler(
+      jsonRequest(
+        'https://nottoday.test/api/icebox',
+        'POST',
+        {
+          workspaceSlug: 'icebox-pin-room',
+          title: 'Unauthorized idea',
+          bounceCategory: 'BUSYWORK',
+          alignmentScore: 10,
+        },
+        { 'x-room-passcode': '9988' }
+      )
+    );
+    expect(unauthPost.status).toBe(401);
+    expect((await unauthPost.json()).code).toBe('MEMBER_TOKEN_REQUIRED');
+
+    // 2. DELETE without workspaceSlug -> 400
+    const missingSlugDelete = await iceboxHandler(
+      new Request(
+        'https://nottoday.test/api/icebox?id=99999999-9999-4999-8999-999999999999',
+        { method: 'DELETE', headers: { 'x-member-token': token } }
+      )
+    );
+    expect(missingSlugDelete.status).toBe(400);
+
+    // 3. Repeated wrong x-room-passcode on /api/icebox triggers 429 RATE_LIMITED
+    for (let i = 0; i < 8; i++) {
+      const attempt = await iceboxHandler(
+        jsonRequest(
+          'https://nottoday.test/api/icebox',
+          'POST',
+          {
+            workspaceSlug: 'icebox-pin-room',
+            title: 'Attempt',
+            bounceCategory: 'BUSYWORK',
+            alignmentScore: 10,
+          },
+          { 'x-member-token': token, 'x-room-passcode': '0000' }
+        )
+      );
+      expect(attempt.status).toBe(403);
+    }
+    const lockedAttempt = await iceboxHandler(
+      jsonRequest(
+        'https://nottoday.test/api/icebox',
+        'POST',
+        {
+          workspaceSlug: 'icebox-pin-room',
+          title: 'Locked out',
+          bounceCategory: 'BUSYWORK',
+          alignmentScore: 10,
+        },
+        { 'x-member-token': token, 'x-room-passcode': '9988' }
+      )
+    );
+    expect(lockedAttempt.status).toBe(429);
+    expect((await lockedAttempt.json()).code).toBe('RATE_LIMITED');
   });
 });
