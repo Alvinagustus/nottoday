@@ -501,8 +501,24 @@ export default function App() {
             if (!cancelled) setNotifications([]);
           }
         }
-      } catch {
-        if (!cancelled) setDbStatus('LOCAL_FALLBACK');
+      } catch (err) {
+        if (
+          !cancelled &&
+          err instanceof ApiError &&
+          err.status === 404 &&
+          session.workspaceSlug !== DEFAULT_WORKSPACE_SLUG
+        ) {
+          const resetSession = isJudgeMode ? DEFAULT_JUDGE_SESSION : DEFAULT_SESSION;
+          writeStoredSession(
+            isJudgeMode ? JUDGE_SESSION_STORAGE_KEY : SESSION_STORAGE_KEY,
+            resetSession
+          );
+          setSession(resetSession);
+          setActiveRoomPasscode(undefined);
+          setActiveMemberToken(undefined);
+        } else if (!cancelled) {
+          setDbStatus('LOCAL_FALLBACK');
+        }
       } finally {
         if (!cancelled) setIsHydrating(false);
       }

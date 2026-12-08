@@ -460,14 +460,14 @@ export function SimulatorWorkspace({
             </div>
 
             {/* Active Weekly Goal anchored on Terracotta */}
-            <div className="rounded-xl bg-[#1d1512]/18 border border-[#faf7f2]/20 p-4 space-y-1.5">
-              <div className="font-tabular text-[10px] uppercase tracking-wider text-[#faf7f2]/75">
+            <div className="rounded-xl bg-[#1d1512]/25 border border-[#faf7f2]/25 p-4 space-y-1.5">
+              <div className="font-tabular text-[10px] uppercase tracking-wider text-[#faf7f2]">
                 Weekly Goal Anchor
               </div>
               <p className="text-sm font-semibold leading-snug text-[#faf7f2] break-words">
                 {northStar.trim() || 'No weekly goal set yet — define one in Step 1.'}
               </p>
-              <div className="pt-1 font-tabular text-[11px] text-[#faf7f2]/85 flex items-center justify-between">
+              <div className="pt-1 font-tabular text-[11px] text-[#faf7f2] flex items-center justify-between">
                 <span>{manifestSlots.length} / 3 locked</span>
                 <span>{manifestSlots.filter((s) => s.completed).length} shipped</span>
               </div>
@@ -517,8 +517,8 @@ export function SimulatorWorkspace({
             </nav>
           </div>
 
-          <div className="pt-4 border-t border-[#faf7f2]/20 space-y-3">
-            <p className="text-xs text-[#faf7f2]/85 leading-relaxed">
+          <div className="pt-4 border-t border-[#faf7f2]/25 space-y-3">
+            <p className="text-xs text-[#faf7f2] leading-relaxed">
               {step === 1 && 'Anchor your week to one measurable Weekly Goal.'}
               {step === 2 && 'Dump morning tasks and let the AI Bouncer separate real progress from busywork.'}
               {step === 3 &&
@@ -603,7 +603,7 @@ export function SimulatorWorkspace({
         {step === 1 && (
           <section className="w-full linen-card rounded-[22px] p-6 sm:p-8 space-y-6">
             <div className="space-y-1">
-              <div className="font-tabular text-[11px] uppercase tracking-wider text-[#E85226]">
+              <div className="font-tabular text-[11px] uppercase tracking-wider text-[#B83514]">
                 Step 1 of 3 · Weekly Goal
               </div>
               <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#1A1917]">
@@ -711,7 +711,7 @@ export function SimulatorWorkspace({
             {/* Compact Goal Pill Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl linen-well">
               <div className="flex items-center gap-2 min-w-0 text-xs sm:text-[13px] text-[#3E3B36]">
-                <span className="font-tabular text-[10.5px] uppercase tracking-wider text-[#E85226] shrink-0">
+                <span className="font-tabular text-[10.5px] uppercase tracking-wider text-[#B83514] shrink-0">
                   Goal
                 </span>
                 <span className="truncate font-medium text-[#1A1917]">

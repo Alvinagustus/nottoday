@@ -276,7 +276,7 @@ export function HeaderBar({
                 type="button"
                 onClick={() => onToggleDrawer('notifications')}
                 aria-expanded={activeDrawer === 'notifications'}
-                aria-label={`Notifications${unreadNotificationsCount > 0 ? `, ${unreadNotificationsCount} unread` : ''}`}
+                aria-label={`Notifications, ${unreadNotificationsCount} unread`}
                 className={`tactile-btn inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] text-xs font-medium px-3 py-1.5 rounded-lg border whitespace-nowrap ${
                   activeDrawer === 'notifications'
                     ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)] border-transparent'

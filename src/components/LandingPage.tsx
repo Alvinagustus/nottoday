@@ -110,14 +110,14 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
             {/* Left: Saturated Terracotta Field (Committed Color Strategy, WCAG AA in Light & Dark) */}
             <div className="lg:col-span-6 bg-[var(--brand-surface)] text-[#faf7f2] p-8 sm:p-12 flex flex-col justify-between gap-8 transition-colors">
               <div className="space-y-5">
-                <h1 className="text-4xl sm:text-5xl font-extrabold leading-[1.03] tracking-[-0.03em] text-[#faf7f2] text-balance">
+                <h1 className="text-[clamp(1.75rem,7.2vw,3rem)] sm:text-5xl font-extrabold leading-[1.03] tracking-[-0.03em] text-[#faf7f2] text-balance">
                   <span className="block">Protect your focus from</span>
                   <span className="block h-[1.24em] overflow-hidden whitespace-nowrap text-[1.12em] text-[var(--brand-hero-accent)]">
                     <KineticPhraseRotator phrases={HERO_PHRASES} />
                   </span>
                 </h1>
 
-                <p className="text-base sm:text-lg text-[#faf7f2]/90 leading-relaxed max-w-[46ch]">
+                <p className="text-base sm:text-lg text-[#faf7f2] leading-relaxed max-w-[46ch]">
                   Teams do not miss goals from lack of effort—they burn out saying yes to Slack
                   pings, polish work, and side quests. NotToday filters your morning dump against one
                   Weekly Goal so you lock 3 real outcomes.
@@ -146,7 +146,7 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-5 pt-4 border-t border-[#faf7f2]/20 text-xs text-[#faf7f2]/85">
+              <div className="flex flex-wrap items-center gap-5 pt-4 border-t border-[#faf7f2]/25 text-xs text-[#faf7f2]">
                 <span className="inline-flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>No login required</span>

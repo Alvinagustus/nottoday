@@ -97,7 +97,8 @@ export class MissingSigningSecretError extends Error {
 export function isProductionRuntime(
   envGet: (key: string) => string | undefined = getEnv
 ): boolean {
-  return envGet('CONTEXT')?.trim() === 'production';
+  const ctx = envGet('CONTEXT')?.trim().toLowerCase() ?? '';
+  return ctx === 'production' || ctx === 'deploy-preview' || ctx === 'branch-deploy';
 }
 
 function resolveSigningSecret(envGet: (key: string) => string | undefined = getEnv): string {
@@ -107,10 +108,6 @@ function resolveSigningSecret(envGet: (key: string) => string | undefined = getE
   }
   if (isProductionRuntime(envGet)) {
     throw new MissingSigningSecretError();
-  }
-  const adminPass = envGet('ADMIN_PASSCODE')?.trim();
-  if (adminPass) {
-    return adminPass;
   }
   // Local dev/test only: derive a consistent per-machine secret across isolated Netlify Function bundles
   const localAnchor = envGet('NETLIFY_DB_URL')?.trim() || process.cwd();
