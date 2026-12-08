@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Bell, ChevronDown, Moon, Snowflake, Sun, Users } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { spotlightHandlers } from '../lib/spotlight';
 
 export type AppRoute = 'home' | 'simulator' | 'live' | 'ai-proof';
 export type SimulatorTab = 'gate' | 'icebox' | 'team';
@@ -106,9 +107,15 @@ export function HeaderBar({
       }`}
     >
       <div
+        {...(isScrolled ? spotlightHandlers : {})}
+        style={
+          isScrolled
+            ? ({ '--spot-size': '260px' } as React.CSSProperties)
+            : undefined
+        }
         className={`pointer-events-auto relative overflow-hidden mx-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isScrolled
-            ? 'max-w-[1440px] rounded-2xl border border-[var(--border-hover)] bg-[var(--bg-elevated)]/82 backdrop-blur-xl shadow-[0_14px_38px_-12px_rgba(15,15,20,0.22)]'
+            ? 'border-spotlight max-w-[1440px] rounded-2xl border border-[var(--border-hover)] bg-[var(--bg-elevated)]/82 backdrop-blur-xl shadow-[0_14px_38px_-12px_rgba(15,15,20,0.22)]'
             : 'w-full paper-topbar'
         }`}
       >
@@ -282,7 +289,9 @@ export function HeaderBar({
             <button
               type="button"
               onClick={() => onNavigate('simulator')}
-              className="tactile-btn paper-btn-primary min-h-[44px] sm:min-h-[36px] text-xs font-semibold px-4 py-2 rounded-lg whitespace-nowrap hover:-translate-y-0.5"
+              {...spotlightHandlers}
+              style={{ '--spot-color': 'rgba(255, 214, 198, 0.92)' } as React.CSSProperties}
+              className="border-spotlight tactile-btn paper-btn-primary min-h-[44px] sm:min-h-[36px] text-xs font-semibold px-4 py-2 rounded-lg whitespace-nowrap hover:-translate-y-0.5"
             >
               Try Demo →
             </button>

@@ -563,6 +563,42 @@
   transform: scale(0.975);
 }
 
+/* Cursor-Following Border Spotlight (--spot-x, --spot-y) */
+.border-spotlight {
+  position: relative;
+  --spot-color: rgba(200, 62, 27, 0.72);
+  --spot-size: 160px;
+}
+
+[data-theme="dark"] .border-spotlight {
+  --spot-color: rgba(255, 130, 94, 0.85);
+}
+
+.border-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(
+    var(--spot-size) circle at var(--spot-x, -999px) var(--spot-y, -999px),
+    var(--spot-color),
+    transparent 72%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.border-spotlight:hover::before {
+  opacity: var(--spot-opacity, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-hw-scan,
   .animate-hw-caret,
@@ -575,5 +611,8 @@
   }
   .tactile-btn:active:not(:disabled) {
     transform: none;
+  }
+  .border-spotlight::before {
+    display: none;
   }
 }

@@ -14,6 +14,7 @@ import {
 import type { AppRoute } from './HeaderBar';
 import { KineticPhraseRotator } from './KineticPhraseRotator';
 import { SilkShaderBackground } from './SilkShaderBackground';
+import { spotlightHandlers } from '../lib/spotlight';
 
 const HERO_PHRASES = ['busywork.', 'Slack pings.', 'random requests.', 'side quests.'];
 
@@ -135,7 +136,9 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('live')}
-                    className="tactile-btn group min-h-[46px] px-6 py-3 rounded-full border border-[#faf7f2]/40 text-[#faf7f2] text-sm font-semibold inline-flex items-center gap-2 hover:bg-[#faf7f2]/15 hover:-translate-y-0.5"
+                    {...spotlightHandlers}
+                    style={{ '--spot-color': 'rgba(255, 240, 232, 0.92)' } as React.CSSProperties}
+                    className="border-spotlight tactile-btn group min-h-[46px] px-6 py-3 rounded-full border border-[#faf7f2]/40 text-[#faf7f2] text-sm font-semibold inline-flex items-center gap-2 hover:bg-[#faf7f2]/15 hover:-translate-y-0.5"
                   >
                     <Sparkles className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110" />
                     <span>Launch Live AI</span>
@@ -220,8 +223,9 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
                           key={item.title}
                           type="button"
                           onClick={() => togglePreviewTask(idx)}
+                          {...spotlightHandlers}
                           style={{ animationDelay: `${idx * 55}ms` }}
-                          className={`tactile-btn animate-card-rise w-full text-left flex items-start justify-between gap-3 p-3 rounded-xl border transition-all ${
+                          className={`border-spotlight tactile-btn animate-card-rise w-full text-left flex items-start justify-between gap-3 p-3 rounded-xl border transition-all ${
                             isDone
                               ? 'border-[var(--success)]/35 bg-[var(--success-tint)]/40'
                               : 'border-[var(--border-default)] bg-[var(--bg-canvas)]/70 hover:border-[var(--border-hover)] hover:-translate-y-0.5 hover:shadow-xs'
@@ -312,8 +316,9 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div
-              style={{ animationDelay: '0ms' }}
-              className={`group rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--brand-primary)]/45 hover:shadow-md ${
+              {...spotlightHandlers}
+              style={{ animationDelay: '0ms', '--spot-size': '240px' } as React.CSSProperties}
+              className={`border-spotlight group rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--brand-primary)]/45 hover:shadow-md ${
                 ritualVisible ? 'animate-card-rise' : 'opacity-0'
               }`}
             >
@@ -335,8 +340,13 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
             </div>
 
             <div
-              style={{ animationDelay: '90ms' }}
-              className={`group rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--success)]/45 hover:shadow-md ${
+              {...spotlightHandlers}
+              style={{
+                animationDelay: '90ms',
+                '--spot-size': '240px',
+                '--spot-color': 'rgba(15, 118, 110, 0.72)',
+              } as React.CSSProperties}
+              className={`border-spotlight group rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--success)]/45 hover:shadow-md ${
                 ritualVisible ? 'animate-card-rise' : 'opacity-0'
               }`}
             >
@@ -358,8 +368,9 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
             </div>
 
             <div
-              style={{ animationDelay: '180ms' }}
-              className={`group rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--ink-primary)]/35 hover:shadow-md ${
+              {...spotlightHandlers}
+              style={{ animationDelay: '180ms', '--spot-size': '240px' } as React.CSSProperties}
+              className={`border-spotlight group rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-6 sm:p-8 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--ink-primary)]/35 hover:shadow-md ${
                 ritualVisible ? 'animate-card-rise' : 'opacity-0'
               }`}
             >
@@ -389,8 +400,13 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
       <section ref={stackRef} className="w-full max-w-[1680px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div
-            style={{ animationDelay: '0ms' }}
-            className={`group linen-card linen-card-hover rounded-2xl p-6 sm:p-8 space-y-4 transition-all duration-200 hover:-translate-y-1 ${
+            {...spotlightHandlers}
+            style={{
+              animationDelay: '0ms',
+              '--spot-size': '280px',
+              '--spot-color': 'rgba(15, 118, 110, 0.72)',
+            } as React.CSSProperties}
+            className={`border-spotlight group linen-card linen-card-hover rounded-2xl p-6 sm:p-8 space-y-4 transition-all duration-200 hover:-translate-y-1 ${
               stackVisible ? 'animate-card-rise' : 'opacity-0'
             }`}
           >
@@ -421,8 +437,9 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
           </div>
 
           <div
-            style={{ animationDelay: '100ms' }}
-            className={`group linen-card linen-card-hover rounded-2xl p-6 sm:p-8 space-y-4 transition-all duration-200 hover:-translate-y-1 ${
+            {...spotlightHandlers}
+            style={{ animationDelay: '100ms', '--spot-size': '280px' } as React.CSSProperties}
+            className={`border-spotlight group linen-card linen-card-hover rounded-2xl p-6 sm:p-8 space-y-4 transition-all duration-200 hover:-translate-y-1 ${
               stackVisible ? 'animate-card-rise' : 'opacity-0'
             }`}
           >
