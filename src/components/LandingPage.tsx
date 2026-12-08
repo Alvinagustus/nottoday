@@ -11,9 +11,10 @@ import {
   Users,
 } from 'lucide-react';
 import type { AppRoute } from './HeaderBar';
-import { TypewriterPhrase } from './TypewriterPhrase';
+import { KineticPhraseRotator } from './KineticPhraseRotator';
+import { SilkShaderBackground } from './SilkShaderBackground';
 
-const HERO_PHRASES = ['scope creep.', 'busywork.', 'Slack pings.', 'side quests.'];
+const HERO_PHRASES = ['busywork.', 'Slack pings.', 'random requests.', 'side quests.'];
 
 interface LandingPageProps {
   onNavigate: (route: AppRoute) => void;
@@ -59,16 +60,17 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
       {/* ================================================================ */}
       {/* HERO: COMMITTED TERRACOTTA FIELD + INTERACTIVE MORNING GATE      */}
       {/* ================================================================ */}
-      <section className="w-full border-b border-[var(--border-default)]">
-        <div className="max-w-[1680px] mx-auto px-4 sm:px-8 py-6 sm:py-10">
+      <section className="relative w-full overflow-hidden border-b border-[var(--border-default)]">
+        <SilkShaderBackground className="opacity-95" />
+        <div className="relative z-10 max-w-[1680px] mx-auto px-4 sm:px-8 py-6 sm:py-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden border border-[var(--border-default)] shadow-sm">
             {/* Left: Saturated Terracotta Field (Committed Color Strategy, WCAG AA in Light & Dark) */}
             <div className="lg:col-span-6 bg-[var(--brand-surface)] text-[#faf7f2] p-8 sm:p-12 flex flex-col justify-between gap-8 transition-colors">
               <div className="space-y-5">
                 <h1 className="text-4xl sm:text-5xl font-extrabold leading-[1.03] tracking-[-0.03em] text-[#faf7f2] text-balance">
                   <span className="block">Protect your focus from</span>
-                  <span className="block h-[1.18em] overflow-hidden whitespace-nowrap text-[var(--brand-hero-accent)]">
-                    <TypewriterPhrase phrases={HERO_PHRASES} />
+                  <span className="block h-[1.24em] overflow-hidden whitespace-nowrap text-[1.12em] text-[var(--brand-hero-accent)]">
+                    <KineticPhraseRotator phrases={HERO_PHRASES} />
                   </span>
                 </h1>
 

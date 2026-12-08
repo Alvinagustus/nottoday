@@ -123,7 +123,7 @@ export function AiProofShowcasePage({
             </h2>
           </div>
           <span className="font-tabular text-[10.5px] px-2.5 py-0.5 rounded-full bg-[#0F766E]/10 text-[#0F766E] border border-[#0F766E]/25">
-            60/60 TESTS PASSING · ZERO SECRETS IN CLIENT
+            63/63 TESTS PASSING · ZERO SECRETS IN CLIENT
           </span>
         </div>
 

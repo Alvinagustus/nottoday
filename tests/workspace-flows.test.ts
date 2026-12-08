@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createIceboxHandler } from '../netlify/functions/icebox.mts';
 import { createManifestsHandler } from '../netlify/functions/manifests.mts';
+import { createTeamActionsHandler } from '../netlify/functions/team-actions.mts';
 import { createWorkspacesHandler } from '../netlify/functions/workspaces.mts';
 import { createFallbackStore } from '../netlify/lib/fallback-store.ts';
 import {
@@ -824,5 +825,86 @@ describe('Workspace, Manifest, and Icebox API flows', () => {
     );
     expect(escalateRes.status).toBe(403);
     expect((await escalateRes.json()).code).toBe('LEADER_ROLE_RESERVED');
+  });
+
+  it('records NUDGE from non-leader titles like Design Lead as HANDOFF_TAG and only TEAM LEADER as LEADER_NUDGE', async () => {
+    const store = createFallbackStore();
+    const repo = createWorkspaceRepo(store);
+    const workspacesHandler = createWorkspacesHandler({ repo });
+    const teamActionsHandler = createTeamActionsHandler({ repo });
+
+    const createRes = await workspacesHandler(
+      jsonRequest('https://nottoday.test/api/workspaces', 'POST', {
+        mode: 'create',
+        slug: 'nudge-kind-room',
+        name: 'Nudge Kind Room',
+        weeklyNorthStar: 'Verify nudge label parity',
+        memberName: 'Alv',
+        memberRole: 'TEAM LEADER',
+        manifestDate: '2026-12-08',
+      })
+    );
+    expect(createRes.status).toBe(201);
+    const leaderToken = (await createRes.json()).memberToken as string;
+
+    const joinRes = await workspacesHandler(
+      jsonRequest('https://nottoday.test/api/workspaces', 'POST', {
+        mode: 'join',
+        slug: 'nudge-kind-room',
+        memberName: 'Dina',
+        memberRole: 'Design Lead',
+        manifestDate: '2026-12-08',
+      })
+    );
+    expect(joinRes.status).toBe(200);
+    const designLeadToken = (await joinRes.json()).memberToken as string;
+
+    // Design Lead nudge -> HANDOFF_TAG
+    const peerNudgeRes = await teamActionsHandler(
+      jsonRequest(
+        'https://nottoday.test/api/team-actions',
+        'POST',
+        {
+          workspaceSlug: 'nudge-kind-room',
+          actorName: 'Dina',
+          actorRole: 'Design Lead',
+          action: 'NUDGE',
+          targetName: 'ALL_TEAM',
+          note: 'Figma tokens updated',
+          manifestDate: '2026-12-08',
+        },
+        { 'x-member-token': designLeadToken }
+      )
+    );
+    expect(peerNudgeRes.status).toBe(200);
+    const peerNotifs = (await peerNudgeRes.json()).notifications as Array<{
+      kind: string;
+      sender_name: string;
+    }>;
+    expect(peerNotifs[0].kind).toBe('HANDOFF_TAG');
+
+    // TEAM LEADER nudge -> LEADER_NUDGE
+    const leaderNudgeRes = await teamActionsHandler(
+      jsonRequest(
+        'https://nottoday.test/api/team-actions',
+        'POST',
+        {
+          workspaceSlug: 'nudge-kind-room',
+          actorName: 'Alv',
+          actorRole: 'TEAM LEADER',
+          action: 'NUDGE',
+          targetName: 'Dina',
+          note: 'Ship before 4 PM',
+          manifestDate: '2026-12-08',
+        },
+        { 'x-member-token': leaderToken }
+      )
+    );
+    expect(leaderNudgeRes.status).toBe(200);
+    const leaderNotifs = (await leaderNudgeRes.json()).notifications as Array<{
+      kind: string;
+      sender_name: string;
+    }>;
+    expect(leaderNotifs[0].kind).toBe('LEADER_NUDGE');
   });
 });

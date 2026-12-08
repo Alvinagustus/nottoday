@@ -1463,7 +1463,9 @@ export default function App() {
         ? MESSY_MORNING_SCENARIOS.find((s) => s.id === scenarioId)
         : undefined) ?? pickRandomMessyScenario(lastScenarioId);
     setLastScenarioId(scenario.id);
-    setNorthStar(scenario.weeklyObjective);
+    if (!shouldPersistWorkspace || isLeaderRole(session.memberRole)) {
+      setNorthStar(scenario.weeklyObjective);
+    }
     setIntakeTasks(scenario.tasks.map((t) => ({ ...t })));
     setManifestSlots([]);
     setIsManifestSealed(false);
@@ -1475,11 +1477,16 @@ export default function App() {
     }
 
     if (isJudgeMode) {
-      // Real Live AI workspace: role-tailored sample tasks, NEVER simulated teammates
-      const roleToPlay = chosenRole?.trim().toUpperCase() || session.memberRole || 'MEMBER';
-      const updatedSession: WorkspaceSession = { ...judgeSession, memberRole: roleToPlay };
-      setJudgeSession(updatedSession);
-      writeStoredSession(JUDGE_SESSION_STORAGE_KEY, updatedSession);
+      // Real Live AI workspace: role-tailored sample tasks, NEVER simulated teammates.
+      // Never mutate role inside a persisted custom Team Room (role is bound to memberToken).
+      const roleToPlay = shouldPersistWorkspace
+        ? session.memberRole || 'MEMBER'
+        : chosenRole?.trim().toUpperCase() || session.memberRole || 'MEMBER';
+      if (!shouldPersistWorkspace && chosenRole?.trim()) {
+        const updatedSession: WorkspaceSession = { ...judgeSession, memberRole: roleToPlay };
+        setJudgeSession(updatedSession);
+        writeStoredSession(JUDGE_SESSION_STORAGE_KEY, updatedSession);
+      }
       const roleTasks = getScenarioTasksForRole(scenario.id, roleToPlay);
       setIntakeTasks(roleTasks);
       if (shouldPersistWorkspace && isLeaderRole(session.memberRole)) {
@@ -1536,8 +1543,8 @@ export default function App() {
   };
 
   const handleLoadMessyMorning = (scenarioId?: string) => {
-    // In Demo Mode, open the interactive Scenario & Role Picker popup (pre-selecting the clicked scenario if provided)
-    if (isJudgeMode || isDemoSandbox) {
+    // Only allow interactive role switching in the local Demo/Live sandbox (never in a persisted Team Room)
+    if (isDemoSandbox) {
       setPendingScenarioId(scenarioId ?? lastScenarioId ?? MESSY_MORNING_SCENARIOS[0].id);
       setIsScenarioModalOpen(true);
       return;

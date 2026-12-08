@@ -13,7 +13,7 @@ import type {
 import { getDownstreamHandoffTargets } from '../../src/shared/overlap-detector';
 import { connectDbClient, type DatabaseClient, withDbFallback } from './db';
 import type { FallbackStore } from './fallback-store';
-import { hashRoomPasscode, verifyRoomPasscodeHash } from './security';
+import { hashRoomPasscode, isLeaderRole, verifyRoomPasscodeHash } from './security';
 
 export class WorkspaceNotFoundError extends Error {
   readonly code = 'WORKSPACE_NOT_FOUND';
@@ -280,9 +280,7 @@ function planTeamNotifications(
       const isWholeTeam =
         nudgeRecipient.toUpperCase() === 'ALL_TEAM' ||
         nudgeRecipient.toUpperCase() === 'ALL';
-      const actorIsLeader = /\b(lead|leader|owner|manager|head|founder|director)\b/i.test(
-        input.actorRole
-      );
+      const actorIsLeader = isLeaderRole(input.actorRole);
       out.push({
         recipient_name: nudgeRecipient,
         kind: actorIsLeader ? 'LEADER_NUDGE' : 'HANDOFF_TAG',
