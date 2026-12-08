@@ -127,7 +127,7 @@ export function LandingPage({ onNavigate, totalRunsStored }: LandingPageProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('simulator')}
-                    className="tactile-btn group min-h-[46px] px-6 py-3 rounded-full bg-[#faf7f2] text-[#1d1512] text-sm font-bold inline-flex items-center gap-2 hover:bg-white hover:-translate-y-0.5 hover:shadow-md"
+                    className="tactile-btn group min-h-[46px] px-6 py-3 rounded-full bg-[#faf7f2] hover:bg-[#fff9f2] text-[#1d1512] text-sm font-bold inline-flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-md"
                   >
                     <span>Try Interactive Demo</span>
                     <ArrowRight className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-1" />
